@@ -109,14 +109,14 @@ fun TechSheetDialog(
                     if (sheet.boreMm != null && sheet.strokeMm != null) {
                         "${sheet.boreMm} x ${sheet.strokeMm} mm"
                     } else {
-                        "No verificado (Estimado por clase)"
+                        "No documentado / por confirmar"
                     }
                 )
                 TechSpecRow("Compresión", sheet.compressionRatio)
                 TechSpecRow("Distribución", sheet.valvetrain)
                 TechSpecRow("Refrigeración", sheet.cooling)
-                TechSpecRow("Potencia OEM", "${sheet.maxPowerHp} HP @ ${sheet.maxPowerRpm} RPM")
-                TechSpecRow("Par Máximo", "${spec.maxTorqueNm} Nm @ ${sheet.maxTorqueRpm} RPM")
+                TechSpecRow(if (isVerified) "Potencia OEM" else "Potencia estimada", "${sheet.maxPowerHp} HP @ ${sheet.maxPowerRpm} RPM")
+                TechSpecRow(if (isVerified) "Par Máximo OEM" else "Par máximo estimado", "${spec.maxTorqueNm} Nm @ ${sheet.maxTorqueRpm} RPM")
                 TechSpecRow("Ralentí / Corte", "${spec.idleRpm.toInt()} / ${spec.redlineRpm.toInt()} RPM")
 
                 TechSectionLabel("CHASIS, GEOMETRÍA Y FRENOS")
