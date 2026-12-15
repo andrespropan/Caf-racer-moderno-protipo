@@ -242,15 +242,18 @@ class EngineAudioEngine {
 
                         // Shape the oscillator with combustion events from the engine cycle.
                         val firingTransient = sin(phase1 * 2.6 + phase2 * 0.17) *
-                            combustionPulse * profile.pulseGain
+                            combustionPulse * profile.pulseGain * profile.pulseSharpness
                         val rawEngine = rawEngineCore * (0.72 + 0.28 * combustionPulse) + firingTransient * 0.22
                         val combustionRattle = sin(phase2 * 3.1 + phase1 * 0.31) *
                             combustionPulse * profile.mechanicalRattle
-                        val bassColored = rawEngine * 0.55 * sizeBody +
+                        val bassColored = rawEngine * 0.55 * sizeBody * profile.lowBodyGain +
                             subHarmonic * (0.28 * bassW * displacementTone) +
                             (harmonic2 * 0.4 + subHarmonic * 0.6) * intakeGrowl + combustionRattle
-                        val raspDrive = tanh(bassColored * (1.0 + midW * 0.75))
-                        val airPresence = (harmonic3 * 0.12 + harmonic4 * 0.08) * highW * sizeHighDamping *
+                        val raspDrive = tanh(
+                            bassColored * (1.0 + midW * 0.75) * profile.midHarmonicGain
+                        )
+                        val airPresence = (harmonic3 * 0.12 + harmonic4 * 0.08) * highW *
+                            sizeHighDamping * profile.highHarmonicGain *
                             (0.72 + profile.powerBandRatio * 0.42)
 
                         var sample = bassColored * 0.50 + raspDrive * 0.45 + airPresence
