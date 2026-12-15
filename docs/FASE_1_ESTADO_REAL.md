@@ -131,6 +131,17 @@ Las 115 fichas individuales incorporan tres accesos personalizados:
 - **Fotos / diseño original:** búsqueda de imágenes de marca/modelo para localizar vistas originales. Las fotos todavía deben seleccionarse y comprobarse para año, mercado, generación, versión, color y accesorios antes de usarse como referencia definitiva.
 - **Vídeos / sonido:** búsqueda individual de vídeos del motor y escape de serie al ralentí/acelerando. Un enlace de búsqueda no es un archivo de audio descargado ni demuestra que la muestra sea auténtica.
 
+## Muestras audiovisuales directas ya localizadas
+
+Estos enlaces ya están guardados en las fichas, con la variante y las limitaciones descritas:
+
+- **Kawasaki Ninja ZX-4RR 2025:** PDF oficial Kawasaki con imagen de la variante de mercado USA y vídeo SR MOTO fechado el 10 de agosto de 2025, descrito como prueba acústica con escape OEM instalado. El vídeo no se confunde con las pruebas de Akrapovic o Graves.
+- **Husqvarna 701 Supermoto:** Exhaust-Sound.com ofrece tomas START/IDLE e IDLE/REV con escape estándar; la referencia corresponde a la familia 2015 en adelante, no confirma que la unidad sea exactamente MY2026.
+- **Kymco Agility RS 125 2023:** PDF de distribuidor con fotografías frontal/lateral y ficha técnica del mismo modelo/año.
+- **KTM 1290 Super Duke R EVO:** manual KTM 2023 con fotografía; vídeo de comparación 2022 entre escape estándar y Akrapovic. Solo sirve para identificar el tramo de sonido original, no para sustituirlo por el aftermarket.
+
+El resto de motos conserva búsquedas individualizadas hasta localizar una muestra concreta del año/escape correcto. No se etiqueta una toma modificada como sonido original.
+
 ## Tacómetro y retrovisores
 
 - **Tacómetro:** el HUD consume `RideTelemetry.rpm` y `redlineRpm` de la simulación. La aguja y la zona roja siguen las RPM del motor simulado; no usa la velocidad como sustituto. Requiere prueba en un Android real para validar lectura, suavidad y visibilidad.
