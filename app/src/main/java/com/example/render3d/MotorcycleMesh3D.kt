@@ -645,8 +645,8 @@ internal class MotorcycleMesh3D(
                 else -> 0f
             }
             val barrelRotation = when {
-                visualProfile.vTwinLayout && vTwinFront -> -28f
-                visualProfile.vTwinLayout && vTwinRear -> 28f
+                visualProfile.vTwinLayout && vTwinFront -> -visualProfile.vTwinBankAngleDeg * 0.5f
+                visualProfile.vTwinLayout && vTwinRear -> visualProfile.vTwinBankAngleDeg * 0.5f
                 spec.engineType == EngineType.V4_DESMO && v4FrontBank -> -22f
                 spec.engineType == EngineType.V4_DESMO -> 22f
                 else -> -14f
