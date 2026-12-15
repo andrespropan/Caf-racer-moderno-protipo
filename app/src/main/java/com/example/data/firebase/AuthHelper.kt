@@ -30,6 +30,19 @@ tailrec fun Context?.findActivity(): Activity? = when (this) {
     else -> null
 }
 
+
+private fun googleWebClientId(context: Context): String? {
+    val resourceId = context.resources.getIdentifier(
+        "default_web_client_id",
+        "string",
+        context.packageName
+    )
+    if (resourceId == 0) return null
+    return runCatching { context.getString(resourceId) }
+        .getOrNull()
+        ?.takeIf { it.isNotBlank() }
+}
+
 fun attemptAutoSignIn(
     context: Context,
     credentialManager: CredentialManager,
@@ -46,11 +59,12 @@ fun attemptAutoSignIn(
         return
     }
     val clientId = try {
-        context.getString(R.string.default_web_client_id)
+        googleWebClientId(context) ?: ""
     } catch (_: Exception) {
         onUnauthenticated()
         return
     }
+    if (clientId.isBlank()) { onUnauthenticated(); return }
     val googleIdOption = GetGoogleIdOption.Builder()
         .setFilterByAuthorizedAccounts(true)
         .setServerClientId(clientId)
@@ -91,11 +105,12 @@ fun onGoogleSignInClicked(
         return
     }
     val clientId = try {
-        context.getString(R.string.default_web_client_id)
+        googleWebClientId(context) ?: ""
     } catch (_: Exception) {
         onAuthError("Falta configuración de Google Sign-In (default_web_client_id).")
         return
     }
+    if (clientId.isBlank()) { onAuthError("Falta configuración de Google Sign-In (default_web_client_id)."); return }
     val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
     val request = GetCredentialRequest.Builder()
         .addCredentialOption(signInOption)
