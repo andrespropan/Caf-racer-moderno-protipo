@@ -370,12 +370,30 @@ object MotorcycleCatalog {
                 "suzuki_gn125h" -> "12"
                 else -> "01"
             },
-            tankStyle = TankStyle.STOCK.name,
-            seatStyle = SeatStyle.STOCK.name,
+            // Model-family stock silhouette defaults; cosmetic tuning remains user-editable.
+            tankStyle = when {
+                spec.id in setOf("honda_xr190l", "honda_xre300", "honda_crf300l", "yamaha_xtz250", "yamaha_wr250f") -> TankStyle.RALLY_ADV.name
+                else -> TankStyle.STOCK.name
+            },
+            seatStyle = when (spec.category) {
+                BikeCategory.DIRT_BIKE -> SeatStyle.FLAT_SCRAMBLER.name
+                BikeCategory.SUPERBIKE -> SeatStyle.SPORT_MONOPOSTO.name
+                else -> SeatStyle.STOCK.name
+            },
             fairingStyle = FairingStyle.STOCK.name,
-            fenderStyle = FenderStyle.STOCK.name,
-            handlebarStyle = HandlebarStyle.STOCK.name,
-            headlightStyle = HeadlightStyle.STOCK.name,
+            fenderStyle = if (spec.category == BikeCategory.DIRT_BIKE) FenderStyle.HIGH_ENDURO.name else FenderStyle.STOCK.name,
+            handlebarStyle = when (spec.category) {
+                BikeCategory.DIRT_BIKE -> HandlebarStyle.HIGH_MX.name
+                BikeCategory.SUPERBIKE -> HandlebarStyle.CLIP_ON.name
+                else -> HandlebarStyle.STOCK.name
+            },
+            headlightStyle = when {
+                spec.category == BikeCategory.DIRT_BIKE -> HeadlightStyle.LED_BAR.name
+                spec.category == BikeCategory.SUPERBIKE -> HeadlightStyle.DUAL_PROJECTOR.name
+                spec.id in setOf("suzuki_gn125h", "suzuki_ax100", "bajaj_boxer_bm150", "honda_cgl_125", "yamaha_ybr125") -> HeadlightStyle.ROUND_CAFE.name
+                spec.category == BikeCategory.STREET && spec.displacementCc >= 600 -> HeadlightStyle.DUAL_PROJECTOR.name
+                else -> HeadlightStyle.STOCK.name
+            },
             mirrorStyle = MirrorStyle.STOCK.name
         )
     }
