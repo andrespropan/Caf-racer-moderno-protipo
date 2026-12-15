@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.audio.EngineCombustionProfile
+import com.example.render3d.MotorcycleVisualProfile
 import com.example.data.model.BikeCategory
 import com.example.data.model.CamProfile
 import com.example.data.model.ClutchPackType
@@ -171,6 +172,52 @@ class MotoPhysicsAndCatalogTest {
             EngineCombustionProfile.forEngine(EngineType.PARALLEL_TWIN_270).firingIntervalsDegrees())
         assertEquals(listOf(270f, 180f, 90f, 180f),
             EngineCombustionProfile.forEngine(EngineType.INLINE_4_CROSSPLANE).firingIntervalsDegrees())
+    }
+
+
+    @Test
+    fun everyCatalogMotorcycleHasAnIndividualVisualProfile() {
+        val bikes = MotorcycleCatalog.bikes
+        assertEquals(115, MotorcycleVisualProfile.mappedModelCount())
+        val profiles = bikes.map { bike ->
+            MotorcycleVisualProfile.forBike(bike, MotorcycleTechSpecs.forSpec(bike))
+        }
+        assertEquals(115, profiles.size)
+        assertTrue("All 115 catalog IDs must resolve to an individual visual profile",
+            profiles.all { it.isModelSpecific })
+        assertTrue(profiles.map { it.family }.distinct().size >= 15)
+        assertTrue(profiles.any { it.fullFairing })
+        assertTrue(profiles.any { it.vTwinLayout })
+    }
+
+    @Test
+    fun engineSoundProfileUsesTechnicalSheetAndHonorsTwoModelExceptions() {
+        val gnSpec = MotorcycleCatalog.findBike("suzuki_gn125h")
+        val gnProfile = EngineCombustionProfile.forMotorcycle(gnSpec, MotorcycleTechSpecs.forSpec(gnSpec))
+        val mt09Spec = MotorcycleCatalog.findBike("mt_09_sp")
+        val mt09Profile = EngineCombustionProfile.forMotorcycle(mt09Spec, MotorcycleTechSpecs.forSpec(mt09Spec))
+        assertTrue(gnProfile.modelSpecific)
+        assertTrue(mt09Profile.modelSpecific)
+        assertEquals(1.5, mt09Profile.firingFrequencyMultiplier, 0.001)
+        assertNotEquals(gnProfile.pulseGain, mt09Profile.pulseGain)
+        assertNotEquals(gnProfile.boreStrokeRatio, mt09Profile.boreStrokeRatio)
+
+        val zsSpec = MotorcycleCatalog.findBike("freedom_zs_150")
+        val zsProfile = EngineCombustionProfile.forMotorcycle(zsSpec, MotorcycleTechSpecs.forSpec(zsSpec))
+        assertFalse(zsProfile.modelSpecific)
+        assertTrue(EngineCombustionProfile.isSoundPersonalizationException("freedom_zs_150"))
+        assertTrue(EngineCombustionProfile.isSoundPersonalizationException("nano_200"))
+    }
+
+    @Test
+    fun modelSpecificVtwinAndCrossplaneProfilesDoNotUseParallelTwinEvenFiring() {
+        val ktmSpec = MotorcycleCatalog.findBike("ktm_duke_1290")
+        val ktm = EngineCombustionProfile.forMotorcycle(ktmSpec, MotorcycleTechSpecs.forSpec(ktmSpec))
+        assertEquals(listOf(285f, 435f), ktm.firingIntervalsDegrees())
+
+        val r1Spec = MotorcycleCatalog.findBike("yamaha_r1m")
+        val r1 = EngineCombustionProfile.forMotorcycle(r1Spec, MotorcycleTechSpecs.forSpec(r1Spec))
+        assertEquals(listOf(270f, 180f, 90f, 180f), r1.firingIntervalsDegrees())
     }
 
     @Test

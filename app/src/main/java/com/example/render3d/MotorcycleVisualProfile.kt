@@ -83,7 +83,7 @@ internal data class MotorcycleVisualProfile(
 
                 register(MotorcycleBodyFamily.NAKED_TRELLIS, "ktm_duke_200", "ktm_duke_250", "ktm_duke_390")
                 register(MotorcycleBodyFamily.NAKED_PARALLEL_TWIN,
-                    "ktm_duke_790", "mt_03", "kawasaki_z400", "kawasaki_z650",
+                    "ktm_duke_790", "mt_03", "yamaha_mt07", "kawasaki_z400", "kawasaki_z650",
                     "honda_cb500f", "cfmoto_800nk")
                 register(MotorcycleBodyFamily.NAKED_V_TWIN, "ktm_duke_1290", "suzuki_sv650", "ducati_monster_937")
                 register(MotorcycleBodyFamily.NAKED_TRIPLE, "mt_09_sp", "triumph_street_triple_765")
