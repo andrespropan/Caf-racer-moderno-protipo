@@ -199,8 +199,8 @@ class MotoPhysicsAndCatalogTest {
         assertTrue(gnProfile.modelSpecific)
         assertTrue(mt09Profile.modelSpecific)
         assertEquals(1.5, mt09Profile.firingFrequencyMultiplier, 0.001)
-        assertNotEquals(gnProfile.pulseGain, mt09Profile.pulseGain)
-        assertNotEquals(gnProfile.boreStrokeRatio, mt09Profile.boreStrokeRatio)
+        assertTrue(gnProfile.pulseGain != mt09Profile.pulseGain)
+        assertTrue(gnProfile.boreStrokeRatio != mt09Profile.boreStrokeRatio)
 
         val zsSpec = MotorcycleCatalog.findBike("freedom_zs_150")
         val zsProfile = EngineCombustionProfile.forMotorcycle(zsSpec, MotorcycleTechSpecs.forSpec(zsSpec))
