@@ -368,7 +368,7 @@ object MotorcycleTechSpecs {
     )
 
     fun forSpec(spec: MotorcycleSpec): MotorcycleTechSheet {
-        individualSheets[spec.id]?.let { return it }
+        individualSheets[spec.id]?.let { return MotorcycleResearchIndex.attachReferences(spec, it) }
         MotorcycleResearchIndex.sheetFor(spec)?.let { return it }
 
         val hpEstimate = ((spec.maxTorqueNm * (spec.redlineRpm * 0.84f)) / 7023f)
