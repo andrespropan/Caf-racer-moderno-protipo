@@ -299,8 +299,21 @@ object MotorcycleCatalog {
             thermalHeatMultiplier = cam.heatMult * compHeatMult,
             clutchLaunchMultiplier = clutch.launchGripMult,
             clutchSlipperFactor = clutch.downshiftSlipperFactor,
-            rakeDeg = techSheet.rakeDeg,
-            trailMm = techSheet.trailMm,
+            // Fallback de clase para la simulación cuando la ficha no publica geometría; no es una medida OEM.
+            rakeDeg = techSheet.rakeDeg ?: when (spec.category) {
+                BikeCategory.SCOOTER -> 26.8f
+                BikeCategory.COMMUTER -> 26.2f
+                BikeCategory.DIRT_BIKE -> 27.2f
+                BikeCategory.STREET -> 24.8f
+                BikeCategory.SUPERBIKE -> 24.0f
+            },
+            trailMm = techSheet.trailMm ?: when (spec.category) {
+                BikeCategory.SCOOTER -> 86f
+                BikeCategory.COMMUTER -> 96f
+                BikeCategory.DIRT_BIKE -> 112f
+                BikeCategory.STREET -> 98f
+                BikeCategory.SUPERBIKE -> 101f
+            },
             gyroInertiaFactor = gyroInertia,
             mechanicalHealthFactor = healthFactor,
             peakPowerHp = (peakPowerHp * 10f).roundToInt() / 10f,
