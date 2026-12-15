@@ -281,7 +281,7 @@ class EngineAudioEngine {
             }
         }.apply {
             isDaemon = true
-            name = "GrauEngineAudio"
+            name = "GrauEngineAudio-$bikeModelId"
             start()
         }
     }
