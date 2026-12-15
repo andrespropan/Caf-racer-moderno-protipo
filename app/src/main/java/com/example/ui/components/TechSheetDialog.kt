@@ -62,7 +62,7 @@ fun TechSheetDialog(
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "${spec.name} (${sheet.modelYear})",
+                    text = "${spec.name}${sheet.modelYear?.let { " ($it)" } ?: ""}",
                     style = MaterialTheme.typography.titleLarge,
                     color = TextPrimary
                 )
@@ -89,7 +89,7 @@ fun TechSheetDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "CURVA DE PAR NORMALIZADA (ALIMENTA LA FÍSICA)",
+                    text = "CURVA DE PAR NORMALIZADA PROVISIONAL (NO ES UNA CURVA DE DINAMÓMETRO)",
                     style = MaterialTheme.typography.labelSmall,
                     color = NeonCyan
                 )
@@ -115,19 +115,34 @@ fun TechSheetDialog(
                 TechSpecRow("Compresión", sheet.compressionRatio)
                 TechSpecRow("Distribución", sheet.valvetrain)
                 TechSpecRow("Refrigeración", sheet.cooling)
-                TechSpecRow(if (isVerified) "Potencia OEM" else "Potencia estimada", "${sheet.maxPowerHp} HP @ ${sheet.maxPowerRpm} RPM")
-                TechSpecRow(if (isVerified) "Par Máximo OEM" else "Par máximo estimado", "${spec.maxTorqueNm} Nm @ ${sheet.maxTorqueRpm} RPM")
-                TechSpecRow("Ralentí / Corte", "${spec.idleRpm.toInt()} / ${spec.redlineRpm.toInt()} RPM")
+                TechSpecRow(
+                    if (sheet.sourceStatus == SpecSourceStatus.OEM_PARTIAL) "Potencia publicada" else if (isVerified) "Potencia OEM" else "Potencia estimada",
+                    sheet.maxPowerHp?.let { hp ->
+                        "${hp} HP${sheet.maxPowerRpm?.let { " @ $it RPM" } ?: " (régimen no publicado)"}"
+                    } ?: "No documentada / por confirmar"
+                )
+                TechSpecRow(
+                    "Par usado por la física",
+                    "${spec.maxTorqueNm} Nm (base de simulación; no dato OEM verificado)"
+                )
+                TechSpecRow("Ralentí / Corte (juego)", "${spec.idleRpm.toInt()} / ${spec.redlineRpm.toInt()} RPM")
 
                 TechSectionLabel("CHASIS, GEOMETRÍA Y FRENOS")
                 TechSpecRow("Peso en Seco", "${spec.dryMassKg} kg")
                 TechSpecRow("Distancia entre Ejes", "${(spec.wheelbaseM * 1000).toInt()} mm")
-                TechSpecRow("Ángulo / Avance", "${sheet.rakeDeg}° / ${sheet.trailMm.toInt()} mm")
+                TechSpecRow(
+                    "Ángulo / Avance",
+                    if (sheet.rakeDeg != null && sheet.trailMm != null) "${sheet.rakeDeg}° / ${sheet.trailMm.toInt()} mm"
+                    else "Por confirmar para esta variante"
+                )
                 TechSpecRow("Neumáticos", "${sheet.frontTireSize} | ${sheet.rearTireSize}")
                 TechSpecRow("Suspensión Del.", sheet.frontSuspension)
                 TechSpecRow("Suspensión Tras.", sheet.rearSuspension)
                 TechSpecRow("Frenos", sheet.brakeSystem)
-                TechSpecRow("Altura Asiento / Largo", "${sheet.seatHeightMm} mm / ${sheet.lengthMm} mm")
+                TechSpecRow(
+                    "Altura Asiento / Largo",
+                    "${sheet.seatHeightMm?.let { "$it mm" } ?: "s/d"} / ${sheet.lengthMm?.let { "$it mm" } ?: "s/d"}"
+                )
                 TechSpecRow("Capacidad Tanque", "${spec.fuelCapacityLiters} L")
                 TechSpecRow(
                     "Transmisión",
