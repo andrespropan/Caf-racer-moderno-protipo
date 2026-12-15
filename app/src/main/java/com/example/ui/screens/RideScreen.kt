@@ -249,7 +249,9 @@ fun RideScreen(
             maxRpm = stats.redlineRpm,
             exhLevel = config.exhaustLevel.toInt(),
             exhaust = exhaustSpec,
-            intakeBoost = stats.fuelSystem.torqueMult
+            intakeBoost = stats.fuelSystem.torqueMult,
+            bikeId = spec.id,
+            displacement = spec.displacementCc
         )
         audioEngine.start()
         onDispose {
