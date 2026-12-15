@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.audio.EngineCombustionProfile
+import com.example.audio.EngineSoundCharacter
 import com.example.render3d.MotorcycleVisualProfile
 import com.example.data.model.BikeCategory
 import com.example.data.model.CamProfile
@@ -214,10 +215,20 @@ class MotoPhysicsAndCatalogTest {
         val ktmSpec = MotorcycleCatalog.findBike("ktm_duke_1290")
         val ktm = EngineCombustionProfile.forMotorcycle(ktmSpec, MotorcycleTechSpecs.forSpec(ktmSpec))
         assertEquals(listOf(285f, 435f), ktm.firingIntervalsDegrees())
+        assertEquals(EngineSoundCharacter.V_TWIN_75, ktm.soundCharacter)
+
+        val svSpec = MotorcycleCatalog.findBike("suzuki_sv650")
+        val sv = EngineCombustionProfile.forMotorcycle(svSpec, MotorcycleTechSpecs.forSpec(svSpec))
+        assertEquals(EngineSoundCharacter.V_TWIN_90, sv.soundCharacter)
+
+        val monsterSpec = MotorcycleCatalog.findBike("ducati_monster_937")
+        val monster = EngineCombustionProfile.forMotorcycle(monsterSpec, MotorcycleTechSpecs.forSpec(monsterSpec))
+        assertEquals(EngineSoundCharacter.V_TWIN_90, monster.soundCharacter)
 
         val r1Spec = MotorcycleCatalog.findBike("yamaha_r1m")
         val r1 = EngineCombustionProfile.forMotorcycle(r1Spec, MotorcycleTechSpecs.forSpec(r1Spec))
         assertEquals(listOf(270f, 180f, 90f, 180f), r1.firingIntervalsDegrees())
+        assertEquals(EngineSoundCharacter.INLINE_4_CROSSPLANE, r1.soundCharacter)
     }
 
     @Test
