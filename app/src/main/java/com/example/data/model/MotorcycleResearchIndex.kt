@@ -420,6 +420,14 @@ internal object MotorcycleResearchIndex {
         )
     )
 
+    fun attachReferences(spec: MotorcycleSpec, sheet: MotorcycleTechSheet): MotorcycleTechSheet =
+        sheet.copy(
+            technicalReferenceUrl = sheet.technicalReferenceUrl ?: technicalSearch(spec),
+            visualReferenceUrl = sheet.visualReferenceUrl ?: imageSearch(spec),
+            soundReferenceUrl = sheet.soundReferenceUrl ?: soundSearch(spec),
+            researchNote = sheet.researchNote ?: "Ficha individual preexistente. Las cifras con estado parcial o aportado requieren contraste con año/mercado; las búsquedas de fotos y sonido son referencias por revisar, no muestras verificadas."
+        )
+
     fun sheetFor(spec: MotorcycleSpec): MotorcycleTechSheet? {
         if (spec.id !in catalogIds) return null
         researchedSheets[spec.id]?.let { return it }
