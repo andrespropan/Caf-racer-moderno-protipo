@@ -6,6 +6,7 @@ import android.media.AudioTrack
 import com.example.data.model.EngineType
 import com.example.data.model.MotorcycleSpec
 import com.example.data.model.MotorcycleTechSheet
+import com.example.audio.EngineSoundCharacter
 import com.example.data.model.ExhaustCatalog
 import com.example.data.model.RealExhaustSpec
 import com.example.render3d.CameraMode3D
@@ -30,7 +31,6 @@ class EngineAudioEngine {
     @Volatile private var shiftTransientActive = false
     @Volatile private var intakeBoostFactor = 1.0f
     @Volatile private var cameraPerspective = CameraMode3D.FIRST_PERSON
-    @Volatile private var engineType = EngineType.SINGLE_4T
     @Volatile private var combustionProfile = EngineCombustionProfile.forEngine(EngineType.SINGLE_4T)
     @Volatile private var displacementCc = 150
     @Volatile private var bikeModelId = "unknown"
@@ -54,7 +54,6 @@ class EngineAudioEngine {
         bikeSpec: MotorcycleSpec? = null,
         techSheet: MotorcycleTechSheet? = null
     ) {
-        engineType = type
         combustionProfile = if (bikeSpec != null && techSheet != null) {
             EngineCombustionProfile.forMotorcycle(bikeSpec, techSheet)
         } else {
@@ -193,39 +192,49 @@ class EngineAudioEngine {
                         val harmonic3 = sin(phase1 * 3.0)
                         val harmonic4 = sin(phase2 * 2.0)
 
-                        val rawEngineCore = when (engineType) {
-                            EngineType.TWO_STROKE -> {
+                        val rawEngineCore = when (profile.soundCharacter) {
+                            EngineSoundCharacter.TWO_STROKE -> {
                                 0.45 * fundamental + 0.42 * harmonic2 + 0.34 * harmonic3 + 0.16 * harmonic4
                             }
-                            EngineType.CVT_SCOOTER -> {
+                            EngineSoundCharacter.CVT_SCOOTER -> {
                                 phaseSuper += 2.0 * PI * (smoothRpm * 0.07) / sampleRate
                                 if (phaseSuper > 2.0 * PI) phaseSuper -= 2.0 * PI
                                 (0.65 * fundamental + 0.35 * harmonic2 + 0.28 * subHarmonic) * 0.62 +
                                     0.07 * sin(phaseSuper)
                             }
-                            EngineType.SINGLE_4T -> {
+                            EngineSoundCharacter.SINGLE_4T -> {
                                 val thump = 0.72 * fundamental + 0.45 * subHarmonic + 0.38 * harmonic2 + 0.22 * harmonic3
                                 tanh(thump * (1.1 + midW * 0.35))
                             }
-                            EngineType.PARALLEL_TWIN_180 -> {
+                            EngineSoundCharacter.PARALLEL_TWIN_180 -> {
                                 0.60 * fundamental + 0.38 * harmonic2 + 0.22 * harmonic3
                             }
-                            EngineType.PARALLEL_TWIN_270 -> {
+                            EngineSoundCharacter.PARALLEL_TWIN_270 -> {
                                 0.62 * fundamental + 0.48 * sin(phase1 * 1.5 + 0.7) + 0.36 * subHarmonic + 0.24 * harmonic2
                             }
-                            EngineType.INLINE_3 -> {
+                            EngineSoundCharacter.V_TWIN_75 -> {
+                                val lc8Throb = 0.66 * fundamental + 0.54 * subHarmonic +
+                                    0.34 * sin(phase1 * 1.5 + 0.52) + 0.20 * harmonic2
+                                tanh(lc8Throb * (1.12 + midW * 0.30))
+                            }
+                            EngineSoundCharacter.V_TWIN_90 -> {
+                                val ninetyDegreeThrob = 0.70 * fundamental + 0.43 * subHarmonic +
+                                    0.32 * sin(phase1 * 1.25 + 0.82) + 0.24 * harmonic2 + 0.10 * harmonic3
+                                tanh(ninetyDegreeThrob * (1.08 + midW * 0.28))
+                            }
+                            EngineSoundCharacter.INLINE_3 -> {
                                 0.56 * fundamental + 0.40 * harmonic2 + 0.32 * sin(phase1 * 1.5) + 0.24 * harmonic3
                             }
-                            EngineType.INLINE_4_SCREAMER -> {
+                            EngineSoundCharacter.INLINE_4_SCREAMER -> {
                                 0.62 * fundamental + 0.34 * harmonic2 + 0.22 * harmonic3 + 0.12 * harmonic4
                             }
-                            EngineType.INLINE_4_CROSSPLANE -> {
+                            EngineSoundCharacter.INLINE_4_CROSSPLANE -> {
                                 0.55 * fundamental + 0.45 * sin(phase1 * 0.75) + 0.36 * sin(phase1 * 1.25) + 0.25 * harmonic2
                             }
-                            EngineType.V4_DESMO -> {
+                            EngineSoundCharacter.V4_DESMO -> {
                                 0.58 * fundamental + 0.46 * sin(phase1 * 0.75 + 0.4) + 0.35 * harmonic2 + 0.28 * harmonic3
                             }
-                            EngineType.SUPERCHARGED_4 -> {
+                            EngineSoundCharacter.SUPERCHARGED_4 -> {
                                 phaseSuper += 2.0 * PI * (smoothRpm * 0.22) / sampleRate
                                 if (phaseSuper > 2.0 * PI) phaseSuper -= 2.0 * PI
                                 0.54 * fundamental + 0.28 * harmonic2 + 0.16 * (0.3 + throttle) * sin(phaseSuper)
