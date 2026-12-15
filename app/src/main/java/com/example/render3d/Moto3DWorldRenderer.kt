@@ -96,6 +96,12 @@ class Moto3DWorldRenderer(
     )
 
     override fun onSurfaceCreated(gl: GL10?, eglConfig: EGLConfig?) {
+        // EGL may recreate the context; old FBO/texture IDs are no longer valid.
+        mirrorFbo = 0
+        mirrorTexId = 0
+        mirrorDepthRb = 0
+        mirrorFboW = 0
+        mirrorFboH = 0
         GLES20.glEnable(GLES20.GL_DEPTH_TEST)
         GLES20.glDisable(GLES20.GL_CULL_FACE)
         val shader = ShaderProgram3D()
@@ -137,12 +143,21 @@ class Moto3DWorldRenderer(
         val tel = telemetry
         val mirrorStyle = MirrorStyle.fromRaw(config.mirrorStyle)
         val allowLiveMirror = cameraMode == CameraMode3D.FIRST_PERSON &&
-            mirrorStyle != MirrorStyle.CIRCUIT_DELETE &&
-            graphicsQuality != GraphicsQuality.LOW
+            mirrorStyle != MirrorStyle.CIRCUIT_DELETE
+        val mirrorResolution = when (graphicsQuality) {
+            GraphicsQuality.LOW -> 96
+            GraphicsQuality.MEDIUM -> 192
+            GraphicsQuality.HIGH -> 256
+        }
+        val mirrorUpdateInterval = when (graphicsQuality) {
+            GraphicsQuality.LOW -> 4
+            GraphicsQuality.MEDIUM -> 2
+            GraphicsQuality.HIGH -> 1
+        }
 
         if (allowLiveMirror) {
-            ensureMirrorFbo(graphicsQuality.mirrorSizePx, graphicsQuality.mirrorSizePx / 2)
-            val interval = graphicsQuality.mirrorFrameInterval.coerceAtLeast(1)
+            ensureMirrorFbo(mirrorResolution, mirrorResolution / 2)
+            val interval = mirrorUpdateInterval
             if (mirrorFbo != 0 && frameIndex % interval == 0) {
                 renderRearMirrorPass(tel)
             }
