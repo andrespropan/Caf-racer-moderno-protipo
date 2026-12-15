@@ -19,7 +19,7 @@ Los valores `maxTorqueNm`, RPM de corte/ralentí, relaciones de caja, masas, sus
 ## Registro completo
 
 | # | Modelo | ID | Categoría | Estado de ficha en código | Visual en `main` | Audio en `main` |
-|---:|---|---|---|---|
+|---:|---|---|---|---|---|---|
 | 1 | Honda Navi 110 | `honda_navi_110` | SCOOTER | Ficha específica marcada OEM verificada (falta enlazar fuente por campo en el dossier) | No trazable | No trazable |
 | 2 | Honda Dio 110 | `honda_dio_110` | SCOOTER | Solo fallback genérico por clase; sin ficha individual | No trazable | No trazable |
 | 3 | Kymco Agility RS 125 | `kymco_agility_125` | SCOOTER | Solo fallback genérico por clase; sin ficha individual | No trazable | No trazable |
