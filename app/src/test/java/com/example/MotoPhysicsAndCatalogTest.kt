@@ -68,22 +68,31 @@ class MotoPhysicsAndCatalogTest {
     }
 
     @Test
-    fun techSheetsVerifyOemAndHonestlyTagEstimatedFallback() {
+    fun everyCatalogBikeHasAnIndividualSheetAndThreeReferencePaths() {
+        val bikes = MotorcycleCatalog.bikes
+        val sheets = bikes.map { it to MotorcycleTechSpecs.forSpec(it) }
+
+        assertEquals(115, sheets.size)
+        assertEquals(115, sheets.map { it.first.id }.toSet().size)
+        assertTrue(
+            "No catalog motorcycle should silently fall through to a generic class sheet",
+            sheets.none { it.second.sourceStatus == SpecSourceStatus.ESTIMATED_BY_CLASS }
+        )
+        sheets.forEach { (bike, sheet) ->
+            assertNotNull("Missing technical reference path for ${bike.id}", sheet.technicalReferenceUrl)
+            assertNotNull("Missing visual reference path for ${bike.id}", sheet.visualReferenceUrl)
+            assertNotNull("Missing sound reference path for ${bike.id}", sheet.soundReferenceUrl)
+            assertEquals("Every provisional or researched torque curve must contain 7 points", 7, sheet.torqueCurve.size)
+        }
+
+        val researchInProgress = sheets.count { it.second.sourceStatus == SpecSourceStatus.RESEARCH_IN_PROGRESS }
+        assertEquals("96 models are tracked individually but still need source validation", 96, researchInProgress)
+
         val verified = MotorcycleTechSpecs.forSpec(MotorcycleCatalog.findBike("mt_09_sp"))
         assertEquals(SpecSourceStatus.VERIFIED_OEM, verified.sourceStatus)
         assertNotNull(verified.boreMm)
         assertNotNull(verified.strokeMm)
-        assertEquals(7, verified.torqueCurve.size)
         assertTrue(MotorcycleTechSpecs.sampleTorqueCurve(verified.torqueCurve, 0.70f) > 0.9f)
-
-        val anotherBike = MotorcycleCatalog.bikes.firstOrNull {
-            MotorcycleTechSpecs.forSpec(it).sourceStatus == SpecSourceStatus.ESTIMATED_BY_CLASS
-        }
-        assertNotNull("Expected fallback estimated bikes for unverified models", anotherBike)
-        val estSheet = MotorcycleTechSpecs.forSpec(anotherBike!!)
-        assertEquals(SpecSourceStatus.ESTIMATED_BY_CLASS, estSheet.sourceStatus)
-        assertEquals(null, estSheet.modelYear)
-        assertEquals(7, estSheet.torqueCurve.size)
     }
 
     @Test
