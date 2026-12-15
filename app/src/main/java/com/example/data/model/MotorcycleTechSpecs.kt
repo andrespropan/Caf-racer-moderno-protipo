@@ -3,14 +3,13 @@ package com.example.data.model
 import kotlin.math.roundToInt
 
 /**
- * Provides individual real-world technical sheets (year, bore x stroke, compression, valvetrain,
- * power/torque RPM, rake/trail, tire sizes, suspension, brakes, 7-point torque curve) for
- * verified OEM motorcycles, while explicitly marking class-derived estimates as ESTIMATED_BY_CLASS
- * when manufacturer geometry/bore data is not individually verified.
+ * Provides model-specific technical data where available. Each sheet declares its evidence status
+ * and leaves unpublished values null. Models without an individual sheet use a class-based gameplay
+ * fallback marked ESTIMATED_BY_CLASS; its geometry and torque curve are not OEM measurements.
  */
 object MotorcycleTechSpecs {
 
-    private val verifiedSheets: Map<String, MotorcycleTechSheet> = mapOf(
+    private val individualSheets: Map<String, MotorcycleTechSheet> = mapOf(
         "honda_navi_110" to MotorcycleTechSheet(
             modelYear = 2024,
             engineLayout = "1 cil. 4T SOHC, refrigeración por aire (HET)",
@@ -369,7 +368,7 @@ object MotorcycleTechSpecs {
     )
 
     fun forSpec(spec: MotorcycleSpec): MotorcycleTechSheet {
-        verifiedSheets[spec.id]?.let { return it }
+        individualSheets[spec.id]?.let { return it }
 
         val hpEstimate = ((spec.maxTorqueNm * (spec.redlineRpm * 0.84f)) / 7023f)
             .coerceAtLeast(4.5f)
