@@ -491,7 +491,23 @@ internal class MotorcycleMesh3D(
 
         // Tire & Rim
         ctx.drawCylinderZOn(world, 0f, 0f, 0f, radius * 2f, width, 0.08f, 0.08f, 0.09f, spec = 0.1f)
-        ctx.drawCylinderZOn(world, 0f, 0f, 0f, radius * 1.38f, width + 0.01f, rimRgb[0], rimRgb[1], rimRgb[2], spec = 0.75f)
+
+        // Wire-spoke wheels for commuter/off-road classes; five broad alloy spokes for street/sport.
+        val wireSpoked = spec.category == BikeCategory.DIRT_BIKE || spec.category == BikeCategory.COMMUTER
+        val spokeCount = if (wireSpoked) 12 else 5
+        val spokeLength = if (wireSpoked) radius * 1.04f else radius * 1.12f
+        val spokeThickness = if (wireSpoked) 0.014f else 0.032f
+        for (spoke in 0 until spokeCount) {
+            ctx.drawBoxOn(
+                world, 0f, 0f, 0f,
+                spokeLength, spokeThickness, width + 0.012f,
+                rimRgb[0], rimRgb[1], rimRgb[2], spec = 0.78f,
+                rotZDeg = spoke * (360f / spokeCount)
+            )
+        }
+        // Central hub; no solid disc hides the spokes.
+        ctx.drawCylinderZOn(world, 0f, 0f, 0f, radius * 0.34f, width + 0.025f,
+            rimRgb[0], rimRgb[1], rimRgb[2], spec = 0.86f)
         // Brake Disc Rotor (front right & rear right)
         val discZ = width * 0.56f
         ctx.drawCylinderZOn(world, 0f, 0f, discZ, radius * 1.12f, 0.014f, 0.72f, 0.74f, 0.78f, spec = 0.9f)

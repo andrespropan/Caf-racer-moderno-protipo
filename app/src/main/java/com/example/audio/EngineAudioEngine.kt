@@ -29,6 +29,7 @@ class EngineAudioEngine {
     @Volatile private var intakeBoostFactor = 1.0f
     @Volatile private var cameraPerspective = CameraMode3D.FIRST_PERSON
     @Volatile private var engineType = EngineType.SINGLE_4T
+    @Volatile private var combustionProfile = EngineCombustionProfile.forEngine(EngineType.SINGLE_4T)
     @Volatile private var displacementCc = 150
     @Volatile private var bikeModelId = "unknown"
     @Volatile private var exhaustLevel = 1
@@ -50,6 +51,7 @@ class EngineAudioEngine {
         displacement: Int = 150
     ) {
         engineType = type
+        combustionProfile = EngineCombustionProfile.forEngine(type)
         redlineRpm = maxRpm
         exhaustLevel = exhLevel
         exhaustSpec = exhaust
@@ -117,6 +119,7 @@ class EngineAudioEngine {
                 var phase2 = 0.0
                 var phaseSub = 0.0
                 var phaseSuper = 0.0
+                var cyclePhase = 0.0
                 var smoothRpm = currentRpm.toDouble()
                 var limiterCounter = 0
                 var prevLp = 0.0
@@ -144,6 +147,8 @@ class EngineAudioEngine {
                     }
 
                     val ex = exhaustSpec
+                    val profile = combustionProfile
+                    val cycleRadians = profile.cycleDegrees.toDouble() * PI / 180.0
                     // Displacement affects low-frequency body and upper-harmonic damping.
                     // This is a procedural approximation, not a replacement for a licensed OEM recording.
                     val displacementTone = sqrt(displacementCc / 150.0).coerceIn(0.58, 2.45)
@@ -164,15 +169,18 @@ class EngineAudioEngine {
                     val midW = ex.midRaspGain.toDouble()
                     val highW = ex.highPresenceGain.toDouble()
                     val intakeGrowl = if (persp == CameraMode3D.FIRST_PERSON) {
-                        engineLoad.toDouble() * 0.22 * intakeBoostFactor
+                        engineLoad.toDouble() * 0.22 * intakeBoostFactor * profile.intakeResonance
                     } else {
-                        engineLoad.toDouble() * 0.08 * intakeBoostFactor
+                        engineLoad.toDouble() * 0.08 * intakeBoostFactor * profile.intakeResonance
                     }
                     val exhGain = (0.19 + (exhaustLevel - 1) * 0.02 + throttle * 0.24) *
                         ex.volumeDbFactor.toDouble() * distanceAtten
 
                     for (i in chunk.indices) {
                         smoothRpm += (targetRpm - smoothRpm) * 0.0085
+                        cyclePhase += 2.0 * PI * smoothRpm / (60.0 * sampleRate)
+                        if (cyclePhase >= cycleRadians) cyclePhase -= cycleRadians
+                        val combustionPulse = profile.pulseEnvelope(cyclePhase, smoothRpm)
                         val baseFreq = (smoothRpm / 60.0) * firingFactor
                         phase1 += 2.0 * PI * baseFreq / sampleRate
                         phase2 += 2.0 * PI * (baseFreq * 2.0) / sampleRate
@@ -187,7 +195,7 @@ class EngineAudioEngine {
                         val harmonic3 = sin(phase1 * 3.0)
                         val harmonic4 = sin(phase2 * 2.0)
 
-                        val rawEngine = when (engineType) {
+                        val rawEngineCore = when (engineType) {
                             EngineType.TWO_STROKE -> {
                                 0.45 * fundamental + 0.42 * harmonic2 + 0.34 * harmonic3 + 0.16 * harmonic4
                             }
@@ -226,9 +234,15 @@ class EngineAudioEngine {
                             }
                         }
 
+                        // Shape the oscillator with combustion events from the engine cycle.
+                        val firingTransient = sin(phase1 * 2.6 + phase2 * 0.17) *
+                            combustionPulse * profile.pulseGain
+                        val rawEngine = rawEngineCore * (0.72 + 0.28 * combustionPulse) + firingTransient * 0.22
+                        val combustionRattle = sin(phase2 * 3.1 + phase1 * 0.31) *
+                            combustionPulse * profile.mechanicalRattle
                         val bassColored = rawEngine * 0.55 * sizeBody +
                             subHarmonic * (0.28 * bassW * displacementTone) +
-                            (harmonic2 * 0.4 + subHarmonic * 0.6) * intakeGrowl
+                            (harmonic2 * 0.4 + subHarmonic * 0.6) * intakeGrowl + combustionRattle
                         val raspDrive = tanh(bassColored * (1.0 + midW * 0.75))
                         val airPresence = (harmonic3 * 0.12 + harmonic4 * 0.08) * highW * sizeHighDamping
 

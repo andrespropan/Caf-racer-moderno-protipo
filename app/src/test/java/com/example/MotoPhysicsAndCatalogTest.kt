@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.audio.EngineCombustionProfile
 import com.example.data.model.BikeCategory
 import com.example.data.model.CamProfile
 import com.example.data.model.ClutchPackType
@@ -151,6 +152,25 @@ class MotoPhysicsAndCatalogTest {
         assertFalse(katanaSport.isCvt)
         assertEquals(5, katanaSport.gearRatios.size)
         assertEquals(null, MotorcycleTechSpecs.forSpec(katanaSport).maxPowerHp)
+    }
+
+    @Test
+    fun combustionProfilesUseDistinctFiringIntervalsForEngineArchitectures() {
+        EngineType.entries.forEach { type ->
+            val profile = EngineCombustionProfile.forEngine(type)
+            assertTrue("Cycle must be positive for $type", profile.cycleDegrees > 0f)
+            assertTrue("Firing angles must be inside the cycle for $type",
+                profile.firingAnglesDegrees.all { it >= 0f && it < profile.cycleDegrees })
+            assertEquals(profile.cycleDegrees, profile.firingIntervalsDegrees().sum(), 0.001f)
+            assertTrue("Pulse envelope must be finite for $type",
+                profile.pulseEnvelope(0.0, 3000.0).isFinite())
+            assertTrue("Ignition should create a pulse for $type",
+                profile.pulseEnvelope(0.0, 3000.0) > 0.99)
+        }
+        assertEquals(listOf(270f, 450f),
+            EngineCombustionProfile.forEngine(EngineType.PARALLEL_TWIN_270).firingIntervalsDegrees())
+        assertEquals(listOf(270f, 180f, 90f, 180f),
+            EngineCombustionProfile.forEngine(EngineType.INLINE_4_CROSSPLANE).firingIntervalsDegrees())
     }
 
     @Test
