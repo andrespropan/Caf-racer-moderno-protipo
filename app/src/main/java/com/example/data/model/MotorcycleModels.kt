@@ -28,6 +28,8 @@ enum class SpecSourceStatus(val label: String) {
     OEM_PARTIAL("Ficha OEM parcial; faltan datos no publicados"),
     OEM_MARKET_VARIANT_CONFLICT("Fuentes OEM difieren según mercado"),
     USER_SUPPLIED_PARTIAL("Datos aportados; ficha incompleta"),
+    RESEARCH_IN_PROGRESS("Ficha individual; referencias por validar"),
+    VERIFIED_INDEPENDENT_PARTIAL("Fuente técnica independiente; ficha parcial"),
     ESTIMATED_BY_CLASS("Base Real + Geometría Estimada por Clase")
 }
 
@@ -53,7 +55,11 @@ data class MotorcycleTechSheet(
     val lengthMm: Int?,
     val sourceStatus: SpecSourceStatus,
     // 7 normalized points (rpmFraction 0..1 -> torqueFraction 0..1)
-    val torqueCurve: List<Pair<Float, Float>>
+    val torqueCurve: List<Pair<Float, Float>>,
+    val technicalReferenceUrl: String? = null,
+    val visualReferenceUrl: String? = null,
+    val soundReferenceUrl: String? = null,
+    val researchNote: String? = null
 )
 
 enum class FinishType(val label: String) {
