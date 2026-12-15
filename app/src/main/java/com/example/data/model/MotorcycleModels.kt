@@ -25,31 +25,32 @@ enum class EngineType(val label: String) {
 
 enum class SpecSourceStatus(val label: String) {
     VERIFIED_OEM("Ficha OEM Verificada"),
+    OEM_PARTIAL("Ficha OEM parcial; faltan datos no publicados"),
     OEM_MARKET_VARIANT_CONFLICT("Fuentes OEM difieren según mercado"),
     USER_SUPPLIED_PARTIAL("Datos aportados; ficha incompleta"),
     ESTIMATED_BY_CLASS("Base Real + Geometría Estimada por Clase")
 }
 
 data class MotorcycleTechSheet(
-    val modelYear: Int,
+    val modelYear: Int?,
     val engineLayout: String,
     val boreMm: Float?,
     val strokeMm: Float?,
     val compressionRatio: String,
     val valvetrain: String,
     val cooling: String,
-    val maxPowerHp: Float,
-    val maxPowerRpm: Int,
-    val maxTorqueRpm: Int,
-    val rakeDeg: Float,
-    val trailMm: Float,
+    val maxPowerHp: Float?,
+    val maxPowerRpm: Int?,
+    val maxTorqueRpm: Int?,
+    val rakeDeg: Float?,
+    val trailMm: Float?,
     val frontTireSize: String,
     val rearTireSize: String,
     val frontSuspension: String,
     val rearSuspension: String,
     val brakeSystem: String,
-    val seatHeightMm: Int,
-    val lengthMm: Int,
+    val seatHeightMm: Int?,
+    val lengthMm: Int?,
     val sourceStatus: SpecSourceStatus,
     // 7 normalized points (rpmFraction 0..1 -> torqueFraction 0..1)
     val torqueCurve: List<Pair<Float, Float>>
