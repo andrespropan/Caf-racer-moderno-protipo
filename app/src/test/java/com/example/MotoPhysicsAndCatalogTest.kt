@@ -95,8 +95,10 @@ class MotoPhysicsAndCatalogTest {
         assertEquals(SpecSourceStatus.OEM_MARKET_VARIANT_CONFLICT, advSheet.sourceStatus)
 
         val gn = MotorcycleTechSpecs.forSpec(MotorcycleCatalog.findBike("suzuki_gn125h"))
-        assertTrue(gn.valvetrain.contains("2 válvulas"))
-        assertEquals(SpecSourceStatus.VERIFIED_OEM, gn.sourceStatus)
+        assertTrue(gn.valvetrain.contains("OHC"))
+        assertEquals(SpecSourceStatus.OEM_PARTIAL, gn.sourceStatus)
+        assertEquals(null, gn.maxPowerHp)
+        assertEquals(null, gn.maxPowerRpm)
 
         val rx1 = MotorcycleCatalog.findBike("freedom_rx1_200")
         assertEquals(204, rx1.displacementCc)
