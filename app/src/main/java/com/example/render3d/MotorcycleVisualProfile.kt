@@ -40,6 +40,7 @@ internal data class MotorcycleVisualProfile(
     val radiatorVisible: Boolean,
     val upsideDownFork: Boolean,
     val vTwinLayout: Boolean,
+    val vTwinBankAngleDeg: Float,
     val fullFairing: Boolean,
     val isModelSpecific: Boolean
 ) {
@@ -262,6 +263,11 @@ internal data class MotorcycleVisualProfile(
                 radiatorVisible = liquidCooling,
                 upsideDownFork = usdFork,
                 vTwinLayout = spec.id in vTwinIds,
+                vTwinBankAngleDeg = when (spec.id) {
+                    "ktm_duke_1290" -> 75f
+                    "suzuki_sv650", "ducati_monster_937" -> 90f
+                    else -> 0f
+                },
                 fullFairing = isSport,
                 isModelSpecific = spec.id in familyById
             )
