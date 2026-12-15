@@ -350,15 +350,60 @@ internal class MotorcycleMesh3D(
             ctx.drawBoxOn(worldBike, wb * 0.28f, 0.22f + suspRearOffset, 0f, 0.06f, 0.28f, 0.06f, 0.92f, 0.22f, 0.18f, spec = 0.6f, rotZDeg = 32f)
         }
 
-        // Engine Cylinders & Crankcase by EngineType
+        // Engine block and individual cylinder barrels follow the catalog engine architecture.
         ctx.drawBoxOn(worldBike, wb * 0.44f, 0.16f + suspRearOffset, 0f, 0.32f, 0.20f, 0.26f, 0.22f, 0.24f, 0.28f, spec = 0.6f)
-        val cylWidth = when (spec.engineType) {
-            EngineType.INLINE_4_SCREAMER, EngineType.INLINE_4_CROSSPLANE, EngineType.SUPERCHARGED_4 -> 0.36f
-            EngineType.INLINE_3, EngineType.V4_DESMO -> 0.30f
-            EngineType.PARALLEL_TWIN_180, EngineType.PARALLEL_TWIN_270 -> 0.24f
-            else -> 0.16f
+        val cylinderCount = when (spec.engineType) {
+            EngineType.PARALLEL_TWIN_180, EngineType.PARALLEL_TWIN_270 -> 2
+            EngineType.INLINE_3 -> 3
+            EngineType.INLINE_4_SCREAMER, EngineType.INLINE_4_CROSSPLANE,
+            EngineType.SUPERCHARGED_4 -> 4
+            EngineType.V4_DESMO -> 4
+            else -> 1
         }
-        ctx.drawBoxOn(worldBike, wb * 0.48f, 0.30f + suspRearOffset, 0f, 0.20f, 0.18f, cylWidth, 0.30f, 0.32f, 0.36f, spec = 0.5f, rotZDeg = -14f)
+        val bankWidth = when (cylinderCount) {
+            1 -> 0.15f
+            2 -> 0.22f
+            3 -> 0.29f
+            else -> 0.36f
+        }
+        val barrelWidth = (bankWidth / cylinderCount * 0.78f).coerceAtLeast(0.045f)
+        for (cylinder in 0 until cylinderCount) {
+            val zOffset = (cylinder - (cylinderCount - 1) * 0.5f) * (bankWidth / cylinderCount)
+            val v4OffsetX = if (spec.engineType == EngineType.V4_DESMO && cylinder >= 2) -0.075f else 0f
+            val v4OffsetY = if (spec.engineType == EngineType.V4_DESMO && cylinder >= 2) -0.035f else 0f
+            ctx.drawBoxOn(
+                worldBike,
+                wb * 0.48f + v4OffsetX,
+                0.30f + suspRearOffset + v4OffsetY,
+                zOffset,
+                0.20f,
+                0.18f,
+                barrelWidth,
+                0.30f,
+                0.32f,
+                0.36f,
+                spec = 0.5f,
+                rotZDeg = -14f
+            )
+            // Cooling fins are visible on each barrel instead of one oversized generic cylinder block.
+            if (spec.engineType == EngineType.SINGLE_4T || spec.engineType == EngineType.TWO_STROKE) {
+                for (fin in 0..2) {
+                    ctx.drawBoxOn(
+                        worldBike,
+                        wb * 0.48f + v4OffsetX,
+                        0.265f + suspRearOffset + v4OffsetY + fin * 0.035f,
+                        zOffset,
+                        0.205f,
+                        0.012f,
+                        barrelWidth + 0.012f,
+                        0.48f,
+                        0.50f,
+                        0.54f,
+                        spec = 0.62f
+                    )
+                }
+            }
+        }
 
         // Tail & Brake Light
         if (!config.tailTidy) {
