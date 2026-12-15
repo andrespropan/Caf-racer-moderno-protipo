@@ -127,9 +127,18 @@ fun TechSheetDialog(
                 )
                 TechSpecRow("Ralentí / Corte (juego)", "${spec.idleRpm.toInt()} / ${spec.redlineRpm.toInt()} RPM")
 
+                val hasIndividualSource = sheet.sourceStatus == SpecSourceStatus.VERIFIED_OEM ||
+                    sheet.sourceStatus == SpecSourceStatus.OEM_PARTIAL ||
+                    sheet.sourceStatus == SpecSourceStatus.OEM_MARKET_VARIANT_CONFLICT
                 TechSectionLabel("CHASIS, GEOMETRÍA Y FRENOS")
-                TechSpecRow("Peso en Seco", "${spec.dryMassKg} kg")
-                TechSpecRow("Distancia entre Ejes", "${(spec.wheelbaseM * 1000).toInt()} mm")
+                TechSpecRow(
+                    if (hasIndividualSource) "Peso (ficha/variante)" else "Peso (parámetro de juego)",
+                    "${spec.dryMassKg} kg"
+                )
+                TechSpecRow(
+                    if (hasIndividualSource) "Distancia entre ejes (ficha/variante)" else "Batalla (parámetro de juego)",
+                    "${(spec.wheelbaseM * 1000).toInt()} mm"
+                )
                 TechSpecRow(
                     "Ángulo / Avance",
                     if (sheet.rakeDeg != null && sheet.trailMm != null) "${sheet.rakeDeg}° / ${sheet.trailMm.toInt()} mm"
@@ -143,7 +152,7 @@ fun TechSheetDialog(
                     "Altura Asiento / Largo",
                     "${sheet.seatHeightMm?.let { "$it mm" } ?: "s/d"} / ${sheet.lengthMm?.let { "$it mm" } ?: "s/d"}"
                 )
-                TechSpecRow("Capacidad Tanque", "${spec.fuelCapacityLiters} L")
+                TechSpecRow(if (hasIndividualSource) "Capacidad tanque (ficha/variante)" else "Tanque (parámetro de juego)", "${spec.fuelCapacityLiters} L")
                 TechSpecRow(
                     "Transmisión",
                     if (spec.isCvt) "CVT Variador (Final ${spec.finalDriveRatio}:1)"
