@@ -60,7 +60,7 @@ object MotorcycleTechSpecs {
         // Honda's US spec sheets have shown conflicting 2V/4V details by publication;
         // the 4V figures below follow Honda's 2024 ADV160 brochure and owner-manual data.
         "honda_adv_160" to MotorcycleTechSheet(
-            modelYear = 2024,
+            modelYear = 2025,
             engineLayout = "1 cil. 4T eSP+ SOHC, PGM-FI 28 mm, CVT V-Matic",
             boreMm = 60.0f, strokeMm = 55.5f, compressionRatio = "12.0:1",
             valvetrain = "SOHC 4 válvulas", cooling = "Líquida",
@@ -72,7 +72,11 @@ object MotorcycleTechSpecs {
             brakeSystem = "Disco 240 mm ABS del. / Tambor 131 mm tras.",
             seatHeightMm = 765, lengthMm = 1951,
             sourceStatus = SpecSourceStatus.OEM_MARKET_VARIANT_CONFLICT,
-            torqueCurve = curveSingle4T(0.70f)
+            torqueCurve = curveSingle4T(0.70f),
+            technicalReferenceUrl = "https://powersports.honda.com/api/custom/downloads/specs?category=scooter&segment=motorcycle&trim=ADV160AS&year=2025",
+            visualReferenceUrl = "https://powersports.honda.com/api/custom/downloads/specs?category=scooter&segment=motorcycle&trim=ADV160AS&year=2025",
+            researchNote = "Ficha oficial Honda Powersports ADV160A 2025 USA: 157 cc, 60×55,5 mm, 12:1, SOHC 4V, PGM-FI 28 mm, CVT, horquilla Showa 31 mm, doble amortiguador, disco delantero ABS y tambor trasero. Potencia/par y dimensiones pueden diferir en otros mercados; se mantiene aviso de variante.",
+            variantLabel = "2025 • Honda Powersports USA"
         ),
         "freedom_rx1_200" to MotorcycleTechSheet(
             modelYear = null,
