@@ -180,7 +180,8 @@ internal data class MotorcycleVisualProfile(
                 MotorcycleBodyFamily.DUAL_SPORT, MotorcycleBodyFamily.MOTOCROSS,
                 MotorcycleBodyFamily.SUPERMOTO -> MotorcycleFrameDesign.OFFROAD_CRADLE
                 MotorcycleBodyFamily.NAKED_TRELLIS -> MotorcycleFrameDesign.TRELLIS
-                MotorcycleBodyFamily.NAKED_V_TWIN, MotorcycleBodyFamily.STREETFIGHTER_V4 -> MotorcycleFrameDesign.TRELLIS
+                MotorcycleBodyFamily.NAKED_COMPACT_TWIN, MotorcycleBodyFamily.NAKED_V_TWIN,
+                MotorcycleBodyFamily.STREETFIGHTER_V4 -> MotorcycleFrameDesign.TRELLIS
                 MotorcycleBodyFamily.NAKED_PARALLEL_TWIN, MotorcycleBodyFamily.NAKED_TRIPLE,
                 MotorcycleBodyFamily.NAKED_INLINE_FOUR, MotorcycleBodyFamily.NAKED_SUPERCHARGED,
                 MotorcycleBodyFamily.SPORT_SINGLE, MotorcycleBodyFamily.SPORT_PARALLEL_TWIN,

@@ -24,6 +24,7 @@ internal class MotorcycleMesh3D(
     private val config: GarageBikeConfig
 ) {
     private val techSheet = MotorcycleTechSpecs.forSpec(spec)
+    private val visualProfile = MotorcycleVisualProfile.forBike(spec, techSheet)
     private val primaryRgb = DrawContext3D.parseHexRgb(config.primaryColorHex, 1f, 0.35f, 0f)
     private val accentRgb = DrawContext3D.parseHexRgb(config.accentColorHex, 0.95f, 0.95f, 0.95f)
     private val rimRgb = DrawContext3D.parseHexRgb(config.rimColorHex, 1f, 0.7f, 0f)
@@ -87,7 +88,14 @@ internal class MotorcycleMesh3D(
         Matrix.multiplyMM(worldBike, 0, base, 0, bikeFrame, 0)
 
         if (!isFirstPerson) {
-            val tireW = if (spec.category == BikeCategory.SUPERBIKE) 0.18f else if (spec.category == BikeCategory.DIRT_BIKE) 0.12f else 0.14f
+            val tireW = when (visualProfile.wheelDesign) {
+                MotorcycleWheelDesign.SCOOTER_CAST -> 0.11f
+                MotorcycleWheelDesign.CLASSIC_CAST -> 0.13f
+                MotorcycleWheelDesign.SPORT_CAST -> 0.16f
+                MotorcycleWheelDesign.FORGED -> 0.18f
+                MotorcycleWheelDesign.WIRE_18 -> 0.12f
+                MotorcycleWheelDesign.MOTARD_CAST -> 0.16f
+            }
             drawWheel3D(ctx, worldBike, 0f, 0f, rearR, tireW, tel.wheelRotationRad, isFront = false)
         }
 
@@ -101,14 +109,23 @@ internal class MotorcycleMesh3D(
         Matrix.multiplyMM(worldFork, 0, worldBike, 0, forkBase, 0)
 
         if (!isFirstPerson) {
-            drawWheel3D(ctx, worldFork, 0f, -0.45f, frontR, 0.12f, tel.wheelRotationRad, isFront = true)
+            val frontTireW = when (visualProfile.wheelDesign) {
+                MotorcycleWheelDesign.SCOOTER_CAST -> 0.10f
+                MotorcycleWheelDesign.CLASSIC_CAST -> 0.11f
+                MotorcycleWheelDesign.SPORT_CAST -> 0.14f
+                MotorcycleWheelDesign.FORGED -> 0.15f
+                MotorcycleWheelDesign.WIRE_18 -> 0.10f
+                MotorcycleWheelDesign.MOTARD_CAST -> 0.14f
+            }
+            drawWheel3D(ctx, worldFork, 0f, -0.45f, frontR, frontTireW, tel.wheelRotationRad, isFront = true)
         }
 
         // Fork stanchions & outer tubes (USD Gold on Sport/Motard, Chrome/Black on Commuter)
         val forkColor = when {
-            spec.category == BikeCategory.SUPERBIKE || spec.id.contains("motard") -> floatArrayOf(0.86f, 0.68f, 0.20f)
-            spec.category == BikeCategory.DIRT_BIKE -> floatArrayOf(0.75f, 0.78f, 0.82f)
-            else -> floatArrayOf(0.68f, 0.72f, 0.76f)
+            visualProfile.upsideDownFork && (spec.brand == "KTM" || spec.brand == "Husqvarna") -> floatArrayOf(0.86f, 0.68f, 0.20f)
+            visualProfile.upsideDownFork -> floatArrayOf(0.72f, 0.75f, 0.80f)
+            visualProfile.family == MotorcycleBodyFamily.MOTOCROSS || visualProfile.family == MotorcycleBodyFamily.DUAL_SPORT -> floatArrayOf(0.74f, 0.76f, 0.78f)
+            else -> floatArrayOf(0.64f, 0.68f, 0.72f)
         }
         ctx.drawBoxOn(worldFork, 0f, -0.14f, -0.11f, 0.052f, 0.68f, 0.052f, forkColor[0], forkColor[1], forkColor[2], spec = 0.75f)
         ctx.drawBoxOn(worldFork, 0f, -0.14f, 0.11f, 0.052f, 0.68f, 0.052f, forkColor[0], forkColor[1], forkColor[2], spec = 0.75f)
@@ -159,7 +176,7 @@ internal class MotorcycleMesh3D(
             HandlebarStyle.CLIP_ON -> 0.56f
             HandlebarStyle.CLUBMAN_CAFE -> 0.60f
             HandlebarStyle.HIGH_MX -> 0.78f
-            HandlebarStyle.STOCK -> if (spec.category == BikeCategory.DIRT_BIKE) 0.76f else 0.64f
+            HandlebarStyle.STOCK -> visualProfile.handlebarWidth
         }
         val barDropY = when (handlebarStyle) {
             HandlebarStyle.CLIP_ON -> 0.18f
@@ -231,14 +248,7 @@ internal class MotorcycleMesh3D(
                 ctx.drawBoxOn(worldFork, 0.08f, 0.10f, 0f, 0.05f, 0.22f, 0.20f, 0.92f, 0.94f, 0.96f, spec = 0.2f)
                 ctx.drawBoxOn(worldFork, 0.105f, 0.08f, 0f, 0.03f, 0.055f, 0.16f, headlightRgb[0], headlightRgb[1], headlightRgb[2], emissive = 1.0f)
             }
-            HeadlightStyle.STOCK -> {
-                if (spec.category == BikeCategory.STREET && spec.id.contains("cg")) {
-                    ctx.drawCylinderXOn(worldFork, 0.09f, 0.09f, 0f, 0.11f, 0.18f, 0.16f, 0.17f, 0.20f, spec = 0.7f)
-                    ctx.drawCylinderXOn(worldFork, 0.145f, 0.09f, 0f, 0.02f, 0.155f, headlightRgb[0], headlightRgb[1], headlightRgb[2], emissive = 0.92f)
-                } else {
-                    ctx.drawBoxOn(worldFork, 0.08f, 0.08f, 0f, 0.12f, 0.14f, 0.18f, headlightRgb[0], headlightRgb[1], headlightRgb[2], emissive = 0.90f)
-                }
-            }
+            HeadlightStyle.STOCK -> drawModelSpecificHeadlight(ctx, worldFork)
         }
 
         // Fairing / Windscreen Cowl
@@ -259,6 +269,253 @@ internal class MotorcycleMesh3D(
         }
     }
 
+    private fun drawModelSpecificHeadlight(ctx: DrawContext3D, worldFork: FloatArray) {
+        val bodyR = 0.08f
+        val bodyG = 0.09f
+        val bodyB = 0.12f
+        fun roundLamp(z: Float, diameter: Float) {
+            ctx.drawCylinderXOn(worldFork, 0.09f, 0.09f, z, 0.10f, diameter, 0.10f, 0.11f, 0.14f, spec = 0.78f)
+            ctx.drawCylinderXOn(worldFork, 0.145f, 0.09f, z, 0.018f, diameter * 0.82f,
+                headlightRgb[0], headlightRgb[1], headlightRgb[2], emissive = 0.95f)
+        }
+        fun led(z: Float, y: Float, width: Float, height: Float) {
+            ctx.drawBoxOn(worldFork, 0.125f, y, z, 0.035f, height, width,
+                headlightRgb[0], headlightRgb[1], headlightRgb[2], emissive = 0.95f)
+        }
+        when (visualProfile.frontDesign) {
+            MotorcycleFrontDesign.ROUND, MotorcycleFrontDesign.RETRO_ROUND,
+            MotorcycleFrontDesign.COMMUTER_ROUND, MotorcycleFrontDesign.V_TWIN_ROUND -> roundLamp(0f, 0.18f)
+            MotorcycleFrontDesign.SCOOTER_APRON -> {
+                ctx.drawBoxOn(worldFork, 0.08f, 0.08f, 0f, 0.12f, 0.16f, 0.23f, bodyR, bodyG, bodyB, spec = 0.45f)
+                led(0f, 0.09f, 0.15f, 0.045f)
+                led(-0.085f, 0.04f, 0.035f, 0.04f)
+                led(0.085f, 0.04f, 0.035f, 0.04f)
+            }
+            MotorcycleFrontDesign.SPORT_SCOOTER -> {
+                ctx.drawBoxOn(worldFork, 0.08f, 0.08f, 0f, 0.13f, 0.14f, 0.26f, bodyR, bodyG, bodyB, spec = 0.55f)
+                led(-0.075f, 0.10f, 0.10f, 0.055f)
+                led(0.075f, 0.10f, 0.10f, 0.055f)
+            }
+            MotorcycleFrontDesign.PREMIUM_TWIN_LED, MotorcycleFrontDesign.MAXI_WIDE_LED -> {
+                ctx.drawBoxOn(worldFork, 0.08f, 0.08f, 0f, 0.15f, 0.18f, 0.34f, bodyR, bodyG, bodyB, spec = 0.65f)
+                led(-0.105f, 0.09f, 0.14f, 0.075f)
+                led(0.105f, 0.09f, 0.14f, 0.075f)
+                ctx.drawBoxOn(worldFork, 0.10f, 0.205f, 0f, 0.035f, 0.025f, 0.18f,
+                    0.84f, 0.90f, 0.98f, emissive = 0.75f)
+            }
+            MotorcycleFrontDesign.DUALSPORT_STACKED, MotorcycleFrontDesign.MOTOCROSS_PLATE -> {
+                ctx.drawBoxOn(worldFork, 0.08f, 0.11f, 0f, 0.08f, 0.27f, 0.23f,
+                    primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
+                led(0f, 0.10f, 0.12f, 0.075f)
+                if (visualProfile.frontDesign == MotorcycleFrontDesign.DUALSPORT_STACKED) {
+                    led(0f, 0.20f, 0.08f, 0.025f)
+                }
+            }
+            MotorcycleFrontDesign.SUPERMOTO_MASK -> {
+                ctx.drawBoxOn(worldFork, 0.08f, 0.10f, 0f, 0.11f, 0.21f, 0.25f,
+                    primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec, rotZDeg = -8f)
+                led(0f, 0.10f, 0.17f, 0.085f)
+            }
+            MotorcycleFrontDesign.DUKE_SPLIT_LED, MotorcycleFrontDesign.STREETFIGHTER_SHARP,
+            MotorcycleFrontDesign.SUPERCHARGED_NAKED -> {
+                ctx.drawBoxOn(worldFork, 0.08f, 0.14f, 0f, 0.12f, 0.19f, 0.28f,
+                    bodyR, bodyG, bodyB, spec = 0.68f, rotZDeg = -12f)
+                led(-0.078f, 0.15f, 0.11f, 0.038f)
+                led(0.078f, 0.15f, 0.11f, 0.038f)
+                ctx.drawBoxOn(worldFork, 0.13f, 0.065f, 0f, 0.035f, 0.035f, 0.10f,
+                    0.04f, 0.05f, 0.07f, spec = 0.9f)
+            }
+            MotorcycleFrontDesign.COMMUTER_ANGULAR, MotorcycleFrontDesign.COMPACT_NAKED_LED,
+            MotorcycleFrontDesign.WIDE_NAKED_LED, MotorcycleFrontDesign.TRIPLE_LED -> {
+                ctx.drawBoxOn(worldFork, 0.08f, 0.10f, 0f, 0.12f, 0.16f, 0.26f,
+                    bodyR, bodyG, bodyB, spec = 0.58f)
+                val lampWidth = if (visualProfile.frontDesign == MotorcycleFrontDesign.TRIPLE_LED) 0.21f else 0.09f
+                led(-0.07f, 0.10f, lampWidth, 0.055f)
+                led(0.07f, 0.10f, lampWidth, 0.055f)
+            }
+            MotorcycleFrontDesign.SPORT_SINGLE -> {
+                ctx.drawBoxOn(worldFork, 0.09f, 0.12f, 0f, 0.14f, 0.20f, 0.25f, bodyR, bodyG, bodyB, spec = 0.7f)
+                led(0f, 0.12f, 0.13f, 0.07f)
+            }
+            MotorcycleFrontDesign.SPORT_TWIN, MotorcycleFrontDesign.SPORT_INLINE4,
+            MotorcycleFrontDesign.CROSSPLANE_RACE, MotorcycleFrontDesign.SPORT_V4,
+            MotorcycleFrontDesign.HYPERSPORT, MotorcycleFrontDesign.SUPERCHARGED_RACE -> {
+                ctx.drawBoxOn(worldFork, 0.10f, 0.13f, 0f, 0.16f, 0.20f, 0.34f,
+                    bodyR, bodyG, bodyB, spec = 0.72f, rotZDeg = -4f)
+                led(-0.105f, 0.12f, 0.12f, 0.060f)
+                led(0.105f, 0.12f, 0.12f, 0.060f)
+                // Central ram-air intake and screen base distinguish fully faired front masks.
+                ctx.drawBoxOn(worldFork, 0.145f, 0.055f, 0f, 0.035f, 0.05f, 0.11f,
+                    0.025f, 0.03f, 0.045f, spec = 0.9f)
+            }
+        }
+    }
+
+    private fun drawScooterBody(
+        ctx: DrawContext3D,
+        worldBike: FloatArray,
+        wb: Float,
+        suspRearOffset: Float,
+        suspFrontOffset: Float
+    ) {
+        val floorWidth = if (visualProfile.family == MotorcycleBodyFamily.MAXI_SCOOTER ||
+            visualProfile.family == MotorcycleBodyFamily.SPORT_MAXI) 0.46f else 0.36f
+        ctx.drawBoxOn(worldBike, wb * 0.43f, 0.10f + suspRearOffset, 0f,
+            wb * 0.58f, 0.11f, floorWidth, 0.12f, 0.13f, 0.16f, spec = 0.25f)
+        when (visualProfile.family) {
+            MotorcycleBodyFamily.MINI_MOTO -> {
+                ctx.drawTankOn(worldBike, wb * 0.56f, 0.40f + suspFrontOffset, 0f,
+                    0.38f, 0.20f, 0.26f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
+                ctx.drawBoxOn(worldBike, wb * 0.28f, 0.42f + suspRearOffset, 0f,
+                    0.42f, 0.10f, 0.24f, 0.10f, 0.11f, 0.13f, spec = 0.2f)
+                ctx.drawBoxOn(worldBike, -wb * 0.03f, 0.48f + suspRearOffset, 0f,
+                    0.27f, 0.07f, 0.22f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
+            }
+            MotorcycleBodyFamily.CITY_SCOOTER, MotorcycleBodyFamily.RETRO_SCOOTER -> {
+                ctx.drawTankOn(worldBike, wb * 0.77f, 0.35f + suspFrontOffset, 0f,
+                    0.34f, 0.48f, 0.34f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
+                ctx.drawTankOn(worldBike, wb * 0.17f, 0.30f + suspRearOffset, 0f,
+                    0.52f, 0.30f, 0.35f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
+                ctx.drawBoxOn(worldBike, wb * 0.48f, 0.16f + suspRearOffset, 0f,
+                    0.64f, 0.09f, 0.36f, accentRgb[0], accentRgb[1], accentRgb[2], spec = 0.3f)
+            }
+            MotorcycleBodyFamily.SPORT_SCOOTER -> {
+                ctx.drawTankOn(worldBike, wb * 0.77f, 0.37f + suspFrontOffset, 0f,
+                    0.40f, 0.42f, 0.33f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec, rotZDeg = -5f)
+                ctx.drawTankOn(worldBike, wb * 0.22f, 0.30f + suspRearOffset, 0f,
+                    0.55f, 0.24f, 0.34f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
+                ctx.drawBoxOn(worldBike, wb * 0.69f, 0.15f + suspFrontOffset, 0f,
+                    0.44f, 0.08f, 0.38f, accentRgb[0], accentRgb[1], accentRgb[2], spec = finishSpec)
+            }
+            MotorcycleBodyFamily.PREMIUM_SCOOTER -> {
+                ctx.drawTankOn(worldBike, wb * 0.80f, 0.40f + suspFrontOffset, 0f,
+                    0.44f, 0.50f, 0.40f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
+                ctx.drawTankOn(worldBike, wb * 0.20f, 0.31f + suspRearOffset, 0f,
+                    0.62f, 0.28f, 0.40f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
+                ctx.drawBoxOn(worldBike, wb * 0.53f, 0.18f + suspRearOffset, 0f,
+                    0.70f, 0.10f, 0.40f, accentRgb[0], accentRgb[1], accentRgb[2], spec = 0.28f)
+                ctx.drawBoxOn(worldBike, wb * 0.83f, 0.63f + suspFrontOffset, 0f,
+                    0.035f, 0.25f, 0.32f, 0.18f, 0.22f, 0.29f, alpha = 0.58f, spec = 0.88f)
+            }
+            MotorcycleBodyFamily.MAXI_SCOOTER, MotorcycleBodyFamily.SPORT_MAXI -> {
+                ctx.drawTankOn(worldBike, wb * 0.82f, 0.41f + suspFrontOffset, 0f,
+                    0.48f, 0.54f, 0.45f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
+                ctx.drawTankOn(worldBike, wb * 0.22f, 0.34f + suspRearOffset, 0f,
+                    0.68f, 0.32f, 0.44f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
+                ctx.drawBoxOn(worldBike, wb * 0.54f, 0.17f + suspRearOffset, 0f,
+                    0.78f, 0.12f, 0.48f, accentRgb[0], accentRgb[1], accentRgb[2], spec = 0.35f)
+                ctx.drawBoxOn(worldBike, wb * 0.85f, 0.68f + suspFrontOffset, 0f,
+                    0.035f, 0.32f, 0.40f, 0.16f, 0.21f, 0.28f, alpha = 0.62f, spec = 0.9f)
+            }
+            else -> Unit
+        }
+    }
+
+    private fun drawModelSpecificBodywork(
+        ctx: DrawContext3D,
+        worldBike: FloatArray,
+        wb: Float,
+        tankY: Float,
+        suspRearOffset: Float
+    ) {
+        // Build a model silhouette with paired side panels, not one category-sized generic box.
+        for (side in listOf(-1f, 1f)) {
+            when (visualProfile.family) {
+                MotorcycleBodyFamily.CLASSIC_COMMUTER -> {
+                    ctx.drawTankOn(worldBike, wb * 0.35f, tankY - 0.08f, side * 0.145f,
+                        0.38f, 0.18f, 0.055f, accentRgb[0], accentRgb[1], accentRgb[2], spec = 0.28f)
+                    ctx.drawBoxOn(worldBike, wb * 0.08f, tankY - 0.09f, side * 0.12f,
+                        0.30f, 0.10f, 0.035f, 0.20f, 0.21f, 0.23f, spec = 0.5f)
+                }
+                MotorcycleBodyFamily.SPORT_COMMUTER -> {
+                    ctx.drawTankOn(worldBike, wb * 0.70f, 0.26f + suspRearOffset, side * 0.16f,
+                        0.42f, 0.23f, 0.10f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec, rotZDeg = -10f)
+                    ctx.drawBoxOn(worldBike, wb * 0.69f, 0.23f + suspRearOffset, side * 0.205f,
+                        0.20f, 0.10f, 0.012f, accentRgb[0], accentRgb[1], accentRgb[2], spec = 0.48f, rotZDeg = -18f)
+                }
+                MotorcycleBodyFamily.DUAL_SPORT -> {
+                    ctx.drawTankOn(worldBike, wb * 0.68f, 0.34f + suspRearOffset, side * 0.15f,
+                        0.40f, 0.30f, 0.09f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec, rotZDeg = -12f)
+                    ctx.drawBoxOn(worldBike, wb * 0.70f, 0.20f + suspRearOffset, side * 0.18f,
+                        0.27f, 0.18f, 0.025f, accentRgb[0], accentRgb[1], accentRgb[2], spec = 0.36f, rotZDeg = -20f)
+                }
+                MotorcycleBodyFamily.MOTOCROSS -> {
+                    ctx.drawTankOn(worldBike, wb * 0.70f, 0.34f + suspRearOffset, side * 0.13f,
+                        0.34f, 0.23f, 0.075f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec, rotZDeg = -16f)
+                    ctx.drawBoxOn(worldBike, wb * 0.69f, 0.19f + suspRearOffset, side * 0.17f,
+                        0.21f, 0.19f, 0.02f, accentRgb[0], accentRgb[1], accentRgb[2], spec = 0.3f, rotZDeg = -18f)
+                    ctx.drawBoxOn(worldBike, -wb * 0.04f, tankY + 0.13f, side * 0.12f,
+                        0.30f, 0.19f, 0.025f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec, rotZDeg = 18f)
+                }
+                MotorcycleBodyFamily.SUPERMOTO -> {
+                    ctx.drawTankOn(worldBike, wb * 0.68f, 0.29f + suspRearOffset, side * 0.16f,
+                        0.38f, 0.24f, 0.085f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec, rotZDeg = -10f)
+                    ctx.drawBoxOn(worldBike, wb * 0.68f, 0.18f + suspRearOffset, side * 0.19f,
+                        0.25f, 0.16f, 0.025f, accentRgb[0], accentRgb[1], accentRgb[2], spec = 0.35f)
+                }
+                MotorcycleBodyFamily.NAKED_TRELLIS, MotorcycleBodyFamily.NAKED_PARALLEL_TWIN,
+                MotorcycleBodyFamily.NAKED_COMPACT_TWIN, MotorcycleBodyFamily.NAKED_TRIPLE,
+                MotorcycleBodyFamily.NAKED_INLINE_FOUR, MotorcycleBodyFamily.NAKED_V_TWIN,
+                MotorcycleBodyFamily.NAKED_SUPERCHARGED, MotorcycleBodyFamily.STREETFIGHTER_V4 -> {
+                    if (visualProfile.radiatorVisible) {
+                        ctx.drawBoxOn(worldBike, wb * 0.61f, 0.20f + suspRearOffset, side * 0.18f,
+                            0.20f, 0.25f, 0.035f, 0.12f, 0.14f, 0.17f, spec = 0.6f)
+                        for (fin in 0..4) {
+                            ctx.drawBoxOn(worldBike, wb * 0.61f, 0.11f + fin * 0.045f + suspRearOffset, side * 0.202f,
+                                0.18f, 0.012f, 0.009f, 0.48f, 0.51f, 0.55f, spec = 0.7f)
+                        }
+                    }
+                    val frameColor = if (visualProfile.frameDesign == MotorcycleFrameDesign.TRELLIS)
+                        primaryRgb else floatArrayOf(0.46f, 0.49f, 0.54f)
+                    ctx.drawCylinderXOn(worldBike, wb * 0.48f, 0.30f + suspRearOffset, side * 0.13f,
+                        0.52f, 0.035f, frameColor[0], frameColor[1], frameColor[2], spec = 0.74f, rotZDeg = 18f)
+                    ctx.drawCylinderXOn(worldBike, wb * 0.49f, 0.08f + suspRearOffset, side * 0.13f,
+                        0.48f, 0.035f, frameColor[0], frameColor[1], frameColor[2], spec = 0.68f, rotZDeg = -18f)
+                    ctx.drawCylinderXOn(worldBike, wb * 0.28f, 0.20f + suspRearOffset, side * 0.14f,
+                        0.46f, 0.03f, frameColor[0], frameColor[1], frameColor[2], spec = 0.68f, rotZDeg = -28f)
+                }
+                MotorcycleBodyFamily.SPORT_SINGLE, MotorcycleBodyFamily.SPORT_PARALLEL_TWIN,
+                MotorcycleBodyFamily.SPORT_INLINE_FOUR, MotorcycleBodyFamily.SPORT_CROSSPLANE,
+                MotorcycleBodyFamily.SPORT_V4, MotorcycleBodyFamily.HYPERSPORT,
+                MotorcycleBodyFamily.SUPERCHARGED_SPORT -> {
+                    ctx.drawTankOn(worldBike, wb * 0.68f, 0.22f + suspRearOffset, side * 0.17f,
+                        0.62f, 0.25f, 0.13f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec, rotZDeg = -9f)
+                    ctx.drawBoxOn(worldBike, wb * 0.70f, 0.20f + suspRearOffset, side * 0.235f,
+                        0.34f, 0.18f, 0.018f, accentRgb[0], accentRgb[1], accentRgb[2], spec = 0.50f, rotZDeg = -12f)
+                    ctx.drawBoxOn(worldBike, wb * 0.74f, 0.30f + suspRearOffset, side * 0.246f,
+                        0.16f, 0.07f, 0.012f, 0.035f, 0.045f, 0.06f, spec = 0.72f, rotZDeg = 8f)
+                }
+                else -> Unit
+            }
+        }
+
+        // Chassis architecture remains visible through the fairings at the lower frame.
+        when (visualProfile.frameDesign) {
+            MotorcycleFrameDesign.TRELLIS -> {
+                for (side in listOf(-1f, 1f)) {
+                    ctx.drawCylinderXOn(worldBike, wb * 0.50f, 0.27f + suspRearOffset, side * 0.16f,
+                        0.44f, 0.025f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = 0.72f, rotZDeg = 28f)
+                    ctx.drawCylinderXOn(worldBike, wb * 0.42f, 0.12f + suspRearOffset, side * 0.15f,
+                        0.36f, 0.025f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = 0.72f, rotZDeg = -24f)
+                }
+            }
+            MotorcycleFrameDesign.TWIN_SPAR, MotorcycleFrameDesign.PERIMETER -> {
+                for (side in listOf(-1f, 1f)) {
+                    ctx.drawBoxOn(worldBike, wb * 0.49f, 0.23f + suspRearOffset, side * 0.16f,
+                        0.62f, 0.075f, 0.04f, 0.48f, 0.51f, 0.56f, spec = 0.82f, rotZDeg = 12f)
+                }
+            }
+            MotorcycleFrameDesign.CRADLE, MotorcycleFrameDesign.OFFROAD_CRADLE,
+            MotorcycleFrameDesign.DIAMOND, MotorcycleFrameDesign.UNDERBONE -> {
+                for (side in listOf(-1f, 1f)) {
+                    ctx.drawCylinderXOn(worldBike, wb * 0.48f, 0.13f + suspRearOffset, side * 0.12f,
+                        0.52f, 0.026f, 0.47f, 0.49f, 0.53f, spec = 0.6f, rotZDeg = 12f)
+                }
+            }
+            MotorcycleFrameDesign.SCOOTER_UNDERBONE -> Unit
+        }
+    }
+
     private fun drawTankAndSeatAndFairing(
         ctx: DrawContext3D,
         worldBike: FloatArray,
@@ -269,9 +526,7 @@ internal class MotorcycleMesh3D(
         suspFrontOffset: Float
     ) {
         if (spec.category == BikeCategory.SCOOTER && tankStyle == TankStyle.STOCK) {
-            ctx.drawBoxOn(worldBike, wb * 0.45f, 0.12f + suspRearOffset, 0f, wb * 0.48f, 0.12f, 0.36f, accentRgb[0], accentRgb[1], accentRgb[2], spec = finishSpec)
-            ctx.drawBoxOn(worldBike, wb * 0.22f, 0.36f + suspRearOffset, 0f, 0.65f, 0.30f, 0.40f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
-            ctx.drawBoxOn(worldBike, wb * 0.78f, 0.34f + suspFrontOffset, 0f, 0.24f, 0.46f, 0.38f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
+            drawScooterBody(ctx, worldBike, wb, suspRearOffset, suspFrontOffset)
             return
         }
 
@@ -289,23 +544,22 @@ internal class MotorcycleMesh3D(
                 ctx.drawBoxOn(worldBike, wb * 0.66f, tankY - 0.04f, 0f, 0.26f, 0.24f, 0.40f, accentRgb[0], accentRgb[1], accentRgb[2], spec = finishSpec)
             }
             TankStyle.STOCK -> {
-                if (spec.category == BikeCategory.DIRT_BIKE) {
-                    ctx.drawTankOn(worldBike, wb * 0.50f, tankY + 0.07f, 0f, 0.48f, 0.18f, 0.24f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
-                } else {
-                    ctx.drawTankOn(worldBike, wb * 0.55f, tankY + 0.03f, 0f, 0.52f, 0.24f, 0.34f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
-                }
+                ctx.drawTankOn(
+                    worldBike, wb * 0.55f, tankY + 0.03f, 0f,
+                    0.52f * visualProfile.tankLengthScale,
+                    0.24f * visualProfile.tankHeightScale,
+                    0.34f * visualProfile.tankWidthScale,
+                    primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec
+                )
             }
         }
 
-        // Side Fairings for Superbikes (unless Stripped Naked)
-        if (spec.category == BikeCategory.SUPERBIKE && fairingStyle != FairingStyle.NAKED_STRIPPED) {
-            ctx.drawBoxOn(worldBike, wb * 0.68f, 0.24f + suspRearOffset, 0f, 0.58f, 0.36f, 0.38f, primaryRgb[0], primaryRgb[1], primaryRgb[2], spec = finishSpec)
-            ctx.drawBoxOn(worldBike, wb * 0.66f, 0.22f + suspRearOffset, 0f, 0.44f, 0.10f, 0.40f, accentRgb[0], accentRgb[1], accentRgb[2], spec = finishSpec)
-        } else if (fairingStyle == FairingStyle.NAKED_STRIPPED) {
-            // Exposed tubular trellis frame
+        // Model-specific fairings, frame members, radiator covers and tail bodywork.
+        if (fairingStyle == FairingStyle.NAKED_STRIPPED) {
             ctx.drawCylinderXOn(worldBike, wb * 0.52f, 0.32f + suspRearOffset, -0.14f, 0.48f, 0.035f, accentRgb[0], accentRgb[1], accentRgb[2], spec = 0.7f, rotZDeg = 18f)
             ctx.drawCylinderXOn(worldBike, wb * 0.52f, 0.32f + suspRearOffset, 0.14f, 0.48f, 0.035f, accentRgb[0], accentRgb[1], accentRgb[2], spec = 0.7f, rotZDeg = 18f)
         }
+        drawModelSpecificBodywork(ctx, worldBike, wb, tankY, suspRearOffset)
 
         // Seat & Tail Section by SeatStyle
         when (seatStyle) {
@@ -322,9 +576,9 @@ internal class MotorcycleMesh3D(
             }
             SeatStyle.STOCK -> {
                 if (spec.category == BikeCategory.DIRT_BIKE) {
-                    ctx.drawBoxOn(worldBike, wb * 0.26f, tankY + 0.02f, 0f, 0.62f, 0.12f, 0.20f, accentRgb[0], accentRgb[1], accentRgb[2], spec = 0.1f)
+                    ctx.drawBoxOn(worldBike, wb * 0.26f, tankY + visualProfile.tailRise + 0.02f, 0f, 0.62f, 0.12f, 0.20f, accentRgb[0], accentRgb[1], accentRgb[2], spec = 0.1f)
                 } else {
-                    ctx.drawBoxOn(worldBike, wb * 0.24f, tankY - 0.02f, 0f, 0.54f, 0.14f, 0.26f, 0.12f, 0.12f, 0.14f, spec = 0.15f)
+                    ctx.drawBoxOn(worldBike, wb * 0.24f, tankY + visualProfile.tailRise - 0.02f, 0f, 0.54f * visualProfile.seatLengthScale, 0.14f, 0.26f, 0.12f, 0.12f, 0.14f, spec = 0.15f)
                 }
             }
         }
@@ -368,13 +622,39 @@ internal class MotorcycleMesh3D(
         }
         val barrelWidth = (bankWidth / cylinderCount * 0.78f).coerceAtLeast(0.045f)
         for (cylinder in 0 until cylinderCount) {
-            val zOffset = (cylinder - (cylinderCount - 1) * 0.5f) * (bankWidth / cylinderCount)
-            val v4OffsetX = if (spec.engineType == EngineType.V4_DESMO && cylinder >= 2) -0.075f else 0f
-            val v4OffsetY = if (spec.engineType == EngineType.V4_DESMO && cylinder >= 2) -0.035f else 0f
+            val vTwinFront = visualProfile.vTwinLayout && cylinder == 0
+            val vTwinRear = visualProfile.vTwinLayout && cylinder == 1
+            val v4FrontBank = spec.engineType == EngineType.V4_DESMO && cylinder % 2 == 0
+            val zOffset = when {
+                visualProfile.vTwinLayout -> if (vTwinFront) -0.065f else 0.065f
+                spec.engineType == EngineType.V4_DESMO -> if (cylinder < 2) -0.09f else 0.09f
+                else -> (cylinder - (cylinderCount - 1) * 0.5f) * (bankWidth / cylinderCount)
+            }
+            val xOffset = when {
+                visualProfile.vTwinLayout && vTwinFront -> 0.055f
+                visualProfile.vTwinLayout && vTwinRear -> -0.035f
+                spec.engineType == EngineType.V4_DESMO && v4FrontBank -> 0.045f
+                spec.engineType == EngineType.V4_DESMO -> -0.045f
+                else -> 0f
+            }
+            val yOffset = when {
+                visualProfile.vTwinLayout && vTwinFront -> 0.045f
+                visualProfile.vTwinLayout && vTwinRear -> -0.025f
+                spec.engineType == EngineType.V4_DESMO && v4FrontBank -> 0.025f
+                spec.engineType == EngineType.V4_DESMO -> -0.020f
+                else -> 0f
+            }
+            val barrelRotation = when {
+                visualProfile.vTwinLayout && vTwinFront -> -28f
+                visualProfile.vTwinLayout && vTwinRear -> 28f
+                spec.engineType == EngineType.V4_DESMO && v4FrontBank -> -22f
+                spec.engineType == EngineType.V4_DESMO -> 22f
+                else -> -14f
+            }
             ctx.drawBoxOn(
                 worldBike,
-                wb * 0.48f + v4OffsetX,
-                0.30f + suspRearOffset + v4OffsetY,
+                wb * 0.48f + xOffset,
+                0.30f + suspRearOffset + yOffset,
                 zOffset,
                 0.20f,
                 0.18f,
@@ -383,15 +663,14 @@ internal class MotorcycleMesh3D(
                 0.32f,
                 0.36f,
                 spec = 0.5f,
-                rotZDeg = -14f
+                rotZDeg = barrelRotation
             )
-            // Cooling fins are visible on each barrel instead of one oversized generic cylinder block.
             if (spec.engineType == EngineType.SINGLE_4T || spec.engineType == EngineType.TWO_STROKE) {
                 for (fin in 0..2) {
                     ctx.drawBoxOn(
                         worldBike,
-                        wb * 0.48f + v4OffsetX,
-                        0.265f + suspRearOffset + v4OffsetY + fin * 0.035f,
+                        wb * 0.48f + xOffset,
+                        0.265f + suspRearOffset + yOffset + fin * 0.035f,
                         zOffset,
                         0.205f,
                         0.012f,
@@ -413,8 +692,13 @@ internal class MotorcycleMesh3D(
 
         // Exhaust Header(s) & Real Exhaust Canister
         val exLen = 0.56f * exhaustSpec.canisterLengthFactor
-        val exZ = 0.20f
-        val exY = if (spec.category == BikeCategory.DIRT_BIKE) tankY - 0.04f else 0.14f + suspRearOffset
+        val exZ = if (visualProfile.vTwinLayout) 0.22f else 0.20f
+        val exY = when {
+            visualProfile.family == MotorcycleBodyFamily.MOTOCROSS ||
+                visualProfile.family == MotorcycleBodyFamily.DUAL_SPORT -> tankY - 0.04f
+            visualProfile.vTwinLayout -> 0.12f + suspRearOffset
+            else -> 0.14f + suspRearOffset
+        }
 
         val headerCount = when (spec.engineType) {
             EngineType.INLINE_4_SCREAMER, EngineType.INLINE_4_CROSSPLANE, EngineType.SUPERCHARGED_4, EngineType.V4_DESMO -> 4
@@ -492,11 +776,24 @@ internal class MotorcycleMesh3D(
         // Tire & Rim
         ctx.drawCylinderZOn(world, 0f, 0f, 0f, radius * 2f, width, 0.08f, 0.08f, 0.09f, spec = 0.1f)
 
-        // Wire-spoke wheels for commuter/off-road classes; five broad alloy spokes for street/sport.
-        val wireSpoked = spec.category == BikeCategory.DIRT_BIKE || spec.category == BikeCategory.COMMUTER
-        val spokeCount = if (wireSpoked) 12 else 5
-        val spokeLength = if (wireSpoked) radius * 1.72f else radius * 1.78f
-        val spokeThickness = if (wireSpoked) 0.012f else 0.045f
+        // Rim architecture is selected per motorcycle: wire-spoke trail wheels, classic cast,
+        // compact scooter cast, five-spoke sport alloy or forged race wheel.
+        val spokeCount = when (visualProfile.wheelDesign) {
+            MotorcycleWheelDesign.SCOOTER_CAST -> 3
+            MotorcycleWheelDesign.CLASSIC_CAST -> 10
+            MotorcycleWheelDesign.SPORT_CAST, MotorcycleWheelDesign.MOTARD_CAST -> 5
+            MotorcycleWheelDesign.FORGED -> 7
+            MotorcycleWheelDesign.WIRE_18 -> 18
+        }
+        val wireSpoked = visualProfile.wheelDesign == MotorcycleWheelDesign.WIRE_18
+        val spokeLength = radius * if (wireSpoked) 1.74f else 1.78f
+        val spokeThickness = when (visualProfile.wheelDesign) {
+            MotorcycleWheelDesign.SCOOTER_CAST -> 0.060f
+            MotorcycleWheelDesign.CLASSIC_CAST -> 0.026f
+            MotorcycleWheelDesign.SPORT_CAST, MotorcycleWheelDesign.MOTARD_CAST -> 0.045f
+            MotorcycleWheelDesign.FORGED -> 0.052f
+            MotorcycleWheelDesign.WIRE_18 -> 0.010f
+        }
         for (spoke in 0 until spokeCount) {
             ctx.drawBoxOn(
                 world, 0f, 0f, 0f,
@@ -511,7 +808,7 @@ internal class MotorcycleMesh3D(
         // Brake Disc Rotor (front right & rear right)
         val discZ = width * 0.56f
         ctx.drawCylinderZOn(world, 0f, 0f, discZ, radius * 1.12f, 0.014f, 0.72f, 0.74f, 0.78f, spec = 0.9f)
-        if (isFront && spec.category == BikeCategory.SUPERBIKE) {
+        if (isFront && (visualProfile.fullFairing || spec.displacementCc >= 600)) {
             ctx.drawCylinderZOn(world, 0f, 0f, -discZ, radius * 1.12f, 0.014f, 0.72f, 0.74f, 0.78f, spec = 0.9f)
         }
         // Static Brake Caliper attached to parent fork/swingarm
