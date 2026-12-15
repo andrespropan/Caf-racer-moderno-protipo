@@ -2507,7 +2507,13 @@ internal object MotorcycleResearchIndex {
 
     fun sheetFor(spec: MotorcycleSpec): MotorcycleTechSheet? {
         if (spec.id !in catalogIds) return null
-        researchedSheets[spec.id]?.let { return it }
+        researchedSheets[spec.id]?.let { sheet ->
+            return sheet.copy(
+                torqueCurve = provisionalCurve(spec),
+                visualReferenceUrl = sheet.visualReferenceUrl ?: imageSearch(spec),
+                soundReferenceUrl = sheet.soundReferenceUrl ?: soundSearch(spec)
+            )
+        }
 
         val layout = when (spec.engineType) {
             EngineType.CVT_SCOOTER -> "Monocilíndrico 4T con CVT (arquitectura del catálogo; variante por validar)"
