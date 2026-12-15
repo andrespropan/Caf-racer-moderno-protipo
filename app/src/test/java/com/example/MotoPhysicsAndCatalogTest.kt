@@ -216,14 +216,20 @@ class MotoPhysicsAndCatalogTest {
         val ktm = EngineCombustionProfile.forMotorcycle(ktmSpec, MotorcycleTechSpecs.forSpec(ktmSpec))
         assertEquals(listOf(285f, 435f), ktm.firingIntervalsDegrees())
         assertEquals(EngineSoundCharacter.V_TWIN_75, ktm.soundCharacter)
+        val ktmVisual = MotorcycleVisualProfile.forBike(ktmSpec, MotorcycleTechSpecs.forSpec(ktmSpec))
+        assertEquals(75f, ktmVisual.vTwinBankAngleDeg, 0.001f)
 
         val svSpec = MotorcycleCatalog.findBike("suzuki_sv650")
         val sv = EngineCombustionProfile.forMotorcycle(svSpec, MotorcycleTechSpecs.forSpec(svSpec))
         assertEquals(EngineSoundCharacter.V_TWIN_90, sv.soundCharacter)
+        val svVisual = MotorcycleVisualProfile.forBike(svSpec, MotorcycleTechSpecs.forSpec(svSpec))
+        assertEquals(90f, svVisual.vTwinBankAngleDeg, 0.001f)
 
         val monsterSpec = MotorcycleCatalog.findBike("ducati_monster_937")
         val monster = EngineCombustionProfile.forMotorcycle(monsterSpec, MotorcycleTechSpecs.forSpec(monsterSpec))
         assertEquals(EngineSoundCharacter.V_TWIN_90, monster.soundCharacter)
+        val monsterVisual = MotorcycleVisualProfile.forBike(monsterSpec, MotorcycleTechSpecs.forSpec(monsterSpec))
+        assertEquals(90f, monsterVisual.vTwinBankAngleDeg, 0.001f)
 
         val r1Spec = MotorcycleCatalog.findBike("yamaha_r1m")
         val r1 = EngineCombustionProfile.forMotorcycle(r1Spec, MotorcycleTechSpecs.forSpec(r1Spec))
