@@ -4,6 +4,7 @@ import com.example.data.model.BikeCategory
 import com.example.data.model.CamProfile
 import com.example.data.model.ClutchPackType
 import com.example.data.model.ExhaustCatalog
+import com.example.data.model.EngineType
 import com.example.data.model.FuelSystemType
 import com.example.data.model.GameMode
 import com.example.data.model.MotorcycleCatalog
@@ -19,6 +20,7 @@ import com.example.physics.RoadTrackGeometry
 import com.example.physics.TrafficInteractionResult
 import com.example.physics.TrafficManager
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,6 +31,7 @@ class MotoPhysicsAndCatalogTest {
     fun catalogContainsOver100RealCostaRicaAndGlobalBikes() {
         val bikes = MotorcycleCatalog.bikes
         assertTrue("Expected >100 bikes, got ${bikes.size}", bikes.size >= 105)
+        assertEquals("Expected the complete 115-bike catalog", 115, bikes.size)
         assertEquals("Expected all bike IDs to be unique", bikes.size, bikes.map { it.id }.toSet().size)
         assertTrue(bikes.any { it.category == BikeCategory.SCOOTER })
         assertTrue(bikes.any { it.category == BikeCategory.COMMUTER })
@@ -80,6 +83,49 @@ class MotoPhysicsAndCatalogTest {
         val estSheet = MotorcycleTechSpecs.forSpec(anotherBike!!)
         assertEquals(SpecSourceStatus.ESTIMATED_BY_CLASS, estSheet.sourceStatus)
         assertEquals(7, estSheet.torqueCurve.size)
+    }
+
+    @Test
+    fun localMotorcycleEngineCorrectionsMatchSuppliedSpecifications() {
+        val adv = MotorcycleCatalog.findBike("honda_adv_160")
+        val advSheet = MotorcycleTechSpecs.forSpec(adv)
+        assertEquals(157, adv.displacementCc)
+        assertEquals(EngineType.CVT_SCOOTER, adv.engineType)
+        assertTrue(advSheet.valvetrain.contains("4 válvulas"))
+        assertEquals(SpecSourceStatus.OEM_MARKET_VARIANT_CONFLICT, advSheet.sourceStatus)
+
+        val gn = MotorcycleTechSpecs.forSpec(MotorcycleCatalog.findBike("suzuki_gn125h"))
+        assertTrue(gn.valvetrain.contains("2 válvulas"))
+        assertEquals(SpecSourceStatus.VERIFIED_OEM, gn.sourceStatus)
+
+        val rx1 = MotorcycleCatalog.findBike("freedom_rx1_200")
+        assertEquals(204, rx1.displacementCc)
+        assertEquals(6, rx1.gearRatios.size)
+        assertFalse(rx1.isCvt)
+        assertEquals(156f, rx1.dryMassKg, 0.01f)
+        assertEquals(SpecSourceStatus.USER_SUPPLIED_PARTIAL, MotorcycleTechSpecs.forSpec(rx1).sourceStatus)
+
+        val cr1 = MotorcycleCatalog.findBike("katana_cr1_200")
+        assertEquals(150, cr1.displacementCc)
+        assertEquals(5, cr1.gearRatios.size)
+        assertTrue(MotorcycleTechSpecs.forSpec(cr1).valvetrain.contains("2 válvulas"))
+
+        val scorpion = MotorcycleCatalog.findBike("serpento_scorpion_200")
+        assertTrue(MotorcycleTechSpecs.forSpec(scorpion).valvetrain.contains("OHV"))
+        val terra = MotorcycleCatalog.findBike("formula_terra_200")
+        assertTrue(MotorcycleTechSpecs.forSpec(terra).valvetrain.contains("OHV"))
+
+        val formula = MotorcycleCatalog.findBike("formula_150_scooter")
+        assertEquals(EngineType.SINGLE_4T, formula.engineType)
+        assertEquals(BikeCategory.COMMUTER, formula.category)
+        assertFalse(formula.isCvt)
+        assertEquals(5, formula.gearRatios.size)
+
+        val katanaSport = MotorcycleCatalog.findBike("katana_scooter_150")
+        assertEquals(EngineType.SINGLE_4T, katanaSport.engineType)
+        assertEquals(BikeCategory.COMMUTER, katanaSport.category)
+        assertFalse(katanaSport.isCvt)
+        assertEquals(5, katanaSport.gearRatios.size)
     }
 
     @Test
