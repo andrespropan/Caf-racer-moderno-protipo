@@ -704,7 +704,8 @@ internal object CatalogScooterAndCommuter {
             dryMassKg = 156f, wheelbaseM = 1.37f, comHeightM = 0.55f, comOffsetFromRearM = 0.59f,
             frontWheelRadiusM = 0.305f, rearWheelRadiusM = 0.315f,
             maxTorqueNm = 15.2f, peakTorqueRpmRatio = 0.66f, redlineRpm = 9400f, idleRpm = 1400f,
-            // El manual confirma 6 marchas; el escalonamiento queda provisional hasta obtener la tabla OEM.\n            gearRatios = listOf(2.77f, 1.86f, 1.38f, 1.10f, 0.92f, 0.80f), finalDriveRatio = 2.95f,
+            // El manual confirma 6 marchas; el escalonamiento queda provisional hasta obtener la tabla OEM.
+            gearRatios = listOf(2.77f, 1.86f, 1.38f, 1.10f, 0.92f, 0.80f), finalDriveRatio = 2.95f,
             frontSpringK = 16000f, rearSpringK = 19500f, frontTravelM = 0.125f, rearTravelM = 0.110f,
             frontBrakeTorqueNm = 540f, rearBrakeTorqueNm = 450f, dragCoeffArea = 0.48f, fuelCapacityLiters = 14.0f,
             defaultPrimaryHex = "#18181B", defaultAccentHex = "#FF5500", defaultRimHex = "#18181B"
