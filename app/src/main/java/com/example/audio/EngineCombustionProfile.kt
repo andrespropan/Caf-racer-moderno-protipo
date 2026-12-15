@@ -6,6 +6,12 @@ import com.example.data.model.MotorcycleTechSheet
 import kotlin.math.PI
 import kotlin.math.exp
 
+enum class EngineSoundCharacter {
+    TWO_STROKE, CVT_SCOOTER, SINGLE_4T,
+    PARALLEL_TWIN_180, PARALLEL_TWIN_270, V_TWIN_75, V_TWIN_90,
+    INLINE_3, INLINE_4_SCREAMER, INLINE_4_CROSSPLANE, V4_DESMO, SUPERCHARGED_4
+}
+
 /**
  * Compact combustion model built from each motorcycle's technical sheet.
  *
@@ -23,7 +29,8 @@ data class EngineCombustionProfile(
     val powerBandRatio: Double = 0.78,
     val boreStrokeRatio: Double = 1.0,
     val compressionRatio: Double = 9.5,
-    val modelSpecific: Boolean = false
+    val modelSpecific: Boolean = false,
+    val soundCharacter: EngineSoundCharacter = EngineSoundCharacter.SINGLE_4T
 ) {
     init {
         require(cycleDegrees > 0f)
@@ -71,17 +78,32 @@ data class EngineCombustionProfile(
         }
 
         /** Legacy family tone retained for the two user-exempt models. */
-        fun forEngine(type: EngineType): EngineCombustionProfile = when (type) {
-            EngineType.CVT_SCOOTER -> EngineCombustionProfile(720f, listOf(0f), 0.78, 0.012, 0.90, 0.010)
-            EngineType.SINGLE_4T -> EngineCombustionProfile(720f, listOf(0f), 0.98, 0.014, 0.92, 0.018)
-            EngineType.TWO_STROKE -> EngineCombustionProfile(360f, listOf(0f), 1.18, 0.007, 0.72, 0.008)
-            EngineType.PARALLEL_TWIN_180 -> EngineCombustionProfile(720f, listOf(0f, 180f), 0.92, 0.013, 1.04, 0.024)
-            EngineType.PARALLEL_TWIN_270 -> EngineCombustionProfile(720f, listOf(0f, 270f), 1.02, 0.014, 1.12, 0.022)
-            EngineType.INLINE_3 -> EngineCombustionProfile(720f, listOf(0f, 240f, 480f), 0.84, 0.011, 1.08, 0.012)
-            EngineType.INLINE_4_SCREAMER -> EngineCombustionProfile(720f, listOf(0f, 180f, 360f, 540f), 0.72, 0.009, 1.18, 0.008)
-            EngineType.INLINE_4_CROSSPLANE -> EngineCombustionProfile(720f, listOf(0f, 270f, 450f, 540f), 0.98, 0.013, 1.20, 0.014)
-            EngineType.V4_DESMO -> EngineCombustionProfile(720f, listOf(0f, 90f, 290f, 380f), 1.04, 0.013, 1.22, 0.016)
-            EngineType.SUPERCHARGED_4 -> EngineCombustionProfile(720f, listOf(0f, 180f, 360f, 540f), 0.74, 0.009, 1.28, 0.006)
+        fun forEngine(type: EngineType): EngineCombustionProfile {
+            val base = when (type) {
+                EngineType.CVT_SCOOTER -> EngineCombustionProfile(720f, listOf(0f), 0.78, 0.012, 0.90, 0.010)
+                EngineType.SINGLE_4T -> EngineCombustionProfile(720f, listOf(0f), 0.98, 0.014, 0.92, 0.018)
+                EngineType.TWO_STROKE -> EngineCombustionProfile(360f, listOf(0f), 1.18, 0.007, 0.72, 0.008)
+                EngineType.PARALLEL_TWIN_180 -> EngineCombustionProfile(720f, listOf(0f, 180f), 0.92, 0.013, 1.04, 0.024)
+                EngineType.PARALLEL_TWIN_270 -> EngineCombustionProfile(720f, listOf(0f, 270f), 1.02, 0.014, 1.12, 0.022)
+                EngineType.INLINE_3 -> EngineCombustionProfile(720f, listOf(0f, 240f, 480f), 0.84, 0.011, 1.08, 0.012)
+                EngineType.INLINE_4_SCREAMER -> EngineCombustionProfile(720f, listOf(0f, 180f, 360f, 540f), 0.72, 0.009, 1.18, 0.008)
+                EngineType.INLINE_4_CROSSPLANE -> EngineCombustionProfile(720f, listOf(0f, 270f, 450f, 540f), 0.98, 0.013, 1.20, 0.014)
+                EngineType.V4_DESMO -> EngineCombustionProfile(720f, listOf(0f, 90f, 290f, 380f), 1.04, 0.013, 1.22, 0.016)
+                EngineType.SUPERCHARGED_4 -> EngineCombustionProfile(720f, listOf(0f, 180f, 360f, 540f), 0.74, 0.009, 1.28, 0.006)
+            }
+            val character = when (type) {
+                EngineType.TWO_STROKE -> EngineSoundCharacter.TWO_STROKE
+                EngineType.CVT_SCOOTER -> EngineSoundCharacter.CVT_SCOOTER
+                EngineType.SINGLE_4T -> EngineSoundCharacter.SINGLE_4T
+                EngineType.PARALLEL_TWIN_180 -> EngineSoundCharacter.PARALLEL_TWIN_180
+                EngineType.PARALLEL_TWIN_270 -> EngineSoundCharacter.PARALLEL_TWIN_270
+                EngineType.INLINE_3 -> EngineSoundCharacter.INLINE_3
+                EngineType.INLINE_4_SCREAMER -> EngineSoundCharacter.INLINE_4_SCREAMER
+                EngineType.INLINE_4_CROSSPLANE -> EngineSoundCharacter.INLINE_4_CROSSPLANE
+                EngineType.V4_DESMO -> EngineSoundCharacter.V4_DESMO
+                EngineType.SUPERCHARGED_4 -> EngineSoundCharacter.SUPERCHARGED_4
+            }
+            return base.copy(soundCharacter = character)
         }
 
         fun forMotorcycle(spec: MotorcycleSpec, sheet: MotorcycleTechSheet): EngineCombustionProfile {
@@ -156,6 +178,12 @@ data class EngineCombustionProfile(
                 (if (airCooled) 1.18 else 0.90) *
                 (if (twoValve) 1.08 else if (fourValve) 0.94 else 1.0)
 
+            val soundCharacter = when (spec.id) {
+                "ktm_duke_1290" -> EngineSoundCharacter.V_TWIN_75
+                "suzuki_sv650", "ducati_monster_937" -> EngineSoundCharacter.V_TWIN_90
+                else -> base.soundCharacter
+            }
+
             val modelCycle = firingPattern.first
             val modelEvents = firingPattern.second
             return EngineCombustionProfile(
@@ -168,7 +196,8 @@ data class EngineCombustionProfile(
                 powerBandRatio = powerEdge,
                 boreStrokeRatio = boreStroke,
                 compressionRatio = compression,
-                modelSpecific = true
+                modelSpecific = true,
+                soundCharacter = soundCharacter
             )
         }
     }
