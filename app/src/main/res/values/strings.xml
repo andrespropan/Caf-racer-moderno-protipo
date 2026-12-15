@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Grau Pro</string>
+    <string name="action_sign_in_google">Continuar con Google</string>
+    <string name="cd_garage_backdrop">Fondo de taller urbano de motos</string>
+    <string name="nav_garage">Garaje</string>
+    <string name="nav_catalog">Motos</string>
+    <string name="nav_tuning">Tuning</string>
+    <string name="nav_records">Récords</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Grau Pro",
+  "description": "Realistic motorcycle wheelie and stunt simulator with scooters, dirt bikes, street bikes, deep performance upgrades, and visual garage tuning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
