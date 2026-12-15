@@ -211,6 +211,37 @@ class MotoPhysicsAndCatalogTest {
     }
 
     @Test
+    fun everyActiveBikeGetsTechnicalSheetDrivenSpectralTuningExceptTheTwoRequestedExceptions() {
+        val profiles = MotorcycleCatalog.bikes.associate { bike ->
+            bike.id to EngineCombustionProfile.forMotorcycle(
+                bike,
+                MotorcycleTechSpecs.forSpec(bike)
+            )
+        }
+
+        assertEquals(115, profiles.size)
+        assertTrue(profiles.values.all { it.lowBodyGain in 0.88..1.14 })
+        assertTrue(profiles.values.all { it.midHarmonicGain in 0.86..1.15 })
+        assertTrue(profiles.values.all { it.highHarmonicGain in 0.84..1.18 })
+        assertTrue(profiles.values.all { it.pulseSharpness in 0.82..1.18 })
+
+        // The active ZS150 and the reserved Nano 200 exception keep the family sound.
+        val zs150 = profiles.getValue("freedom_zs_150")
+        val legacy = EngineCombustionProfile.forEngine(MotorcycleCatalog.findBike("freedom_zs_150").engineType)
+        assertFalse(zs150.modelSpecific)
+        assertEquals(legacy.lowBodyGain, zs150.lowBodyGain, 0.0001)
+        assertEquals(legacy.midHarmonicGain, zs150.midHarmonicGain, 0.0001)
+        assertEquals(legacy.highHarmonicGain, zs150.highHarmonicGain, 0.0001)
+        assertTrue(EngineCombustionProfile.isSoundPersonalizationException("nano_200"))
+
+        val signatures = profiles.values
+            .filter { it.modelSpecific }
+            .map { listOf(it.lowBodyGain, it.midHarmonicGain, it.highHarmonicGain, it.pulseSharpness) }
+            .toSet()
+        assertTrue("Expected many distinct model-derived spectral signatures", signatures.size > 20)
+    }
+
+    @Test
     fun modelSpecificVtwinAndCrossplaneProfilesDoNotUseParallelTwinEvenFiring() {
         val ktmSpec = MotorcycleCatalog.findBike("ktm_duke_1290")
         val ktm = EngineCombustionProfile.forMotorcycle(ktmSpec, MotorcycleTechSpecs.forSpec(ktmSpec))
