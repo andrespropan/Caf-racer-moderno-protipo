@@ -150,7 +150,7 @@ El resto de motos conserva búsquedas individualizadas hasta localizar una muest
 
 ## Sonido: estado exacto
 
-El audio no está compuesto por grabaciones reales individuales de las 115 motos. El motor actual es procedural: distingue arquitecturas (2T, monocilíndrico, bicilíndricos, triple, cuatro en línea, crossplane/V4 y sobrealimentado) y recibe ID/cilindrada de la moto para ajustar el timbre. Esto diferencia perfiles sintetizados, pero **no equivale al sonido OEM grabado de cada motocicleta**.
+El audio no está compuesto por grabaciones reales individuales de las 115 motos. El motor actual es procedural: distingue arquitecturas (2T, monocilíndrico, bicilíndricos paralelos, V-twin, triple, cuatro en línea, crossplane/V4 y sobrealimentado) y recibe ID/cilindrada de la moto para ajustar el timbre. La KTM 1290 Super Duke R usa carácter V-twin de 75°; Suzuki SV650 y Ducati Monster 937 usan carácter V-twin de 90°, con formas de onda separadas de las de un bicilíndrico paralelo. La Yamaha R1M conserva su patrón crossplane. Esto diferencia perfiles sintetizados, pero **no equivale al sonido OEM grabado de cada motocicleta**.
 
 Para incorporar sonido original real todavía hay que seleccionar y revisar vídeos/grabaciones de cada variante, separar ralentí/aceleración/corte/cambios cuando existan, comprobar que el escape sea de serie y documentar la procedencia/licencia antes de empaquetar las muestras.
 
