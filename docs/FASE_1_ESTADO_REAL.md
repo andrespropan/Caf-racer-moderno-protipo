@@ -118,7 +118,7 @@ Las fuentes parciales, los manuales de distribuidor y las variantes de mercado s
 | Honda CBR250RR (`honda_cbr250rr`) | 2025 | VERIFIED_OEM | [Ficha técnica](https://www.honda.co.jp/CBR250RR/) |
 | Suzuki Hayabusa GSX1300R (`suzuki_hayabusa`) | 2025 | VERIFIED_OEM | [Ficha técnica](https://www.globalsuzuki.com/motorcycle/smgs/products/2025hayabusa/) |
 | Kymco Agility RS 125 (`kymco_agility_125`) | 2023 | VERIFIED_INDEPENDENT_PARTIAL | [Ficha técnica](https://kymcomty.com/wp-content/uploads/2023/11/KYMCO-FT-AGILITY-RS-125_compressed.pdf) |
-| Yamaha BWS 125 (`yamaha_bws_125`) | 2026 | VERIFIED_OEM | [Ficha técnica](https://www.yamaha-motor.com.tw/assets/images/motor/BWS-2026/BWS.pdf) |
+| Yamaha BWS 125 (`yamaha_bws_125`) | 2026 | VERIFIED_OEM | [Ficha técnica](https://www.yamaha-motor.com.tw/assets/images/motor/BWS-2026/BBJ-F8199-T4.pdf) |
 | Yamaha XTZ 250 Lander (`yamaha_xtz250`) | 2024 | VERIFIED_INDEPENDENT_PARTIAL | [Ficha técnica](https://assets.ctfassets.net/8zlbnewncp6f/2U40jHtqUZepC1oFZTmtTh/e6b3790a0e249964d42ce9d516780b64/FICHA_TECNICA_XTZ250.pdf) |
 | Husqvarna 701 Supermoto (`husqvarna_701_sm`) | 2026 | VERIFIED_OEM | [Ficha técnica](https://www.husqvarna-motorcycles.com/es-cr/models/supermoto/701-supermoto-2026.html) |
 | KTM 1290 Super Duke R (`ktm_duke_1290`) | 2023 | VERIFIED_OEM | [Ficha técnica](https://www.ktm.com/en-ph/models/naked-bike/2023-ktm-1290-superdukerevo/technical-specifications.html) |
