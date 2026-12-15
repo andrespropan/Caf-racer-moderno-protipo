@@ -82,6 +82,7 @@ class MotoPhysicsAndCatalogTest {
         assertNotNull("Expected fallback estimated bikes for unverified models", anotherBike)
         val estSheet = MotorcycleTechSpecs.forSpec(anotherBike!!)
         assertEquals(SpecSourceStatus.ESTIMATED_BY_CLASS, estSheet.sourceStatus)
+        assertEquals(null, estSheet.modelYear)
         assertEquals(7, estSheet.torqueCurve.size)
     }
 
