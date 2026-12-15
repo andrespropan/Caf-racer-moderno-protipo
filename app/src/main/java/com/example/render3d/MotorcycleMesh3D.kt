@@ -495,8 +495,8 @@ internal class MotorcycleMesh3D(
         // Wire-spoke wheels for commuter/off-road classes; five broad alloy spokes for street/sport.
         val wireSpoked = spec.category == BikeCategory.DIRT_BIKE || spec.category == BikeCategory.COMMUTER
         val spokeCount = if (wireSpoked) 12 else 5
-        val spokeLength = if (wireSpoked) radius * 1.04f else radius * 1.12f
-        val spokeThickness = if (wireSpoked) 0.014f else 0.032f
+        val spokeLength = if (wireSpoked) radius * 1.72f else radius * 1.78f
+        val spokeThickness = if (wireSpoked) 0.012f else 0.045f
         for (spoke in 0 until spokeCount) {
             ctx.drawBoxOn(
                 world, 0f, 0f, 0f,
@@ -505,7 +505,7 @@ internal class MotorcycleMesh3D(
                 rotZDeg = spoke * (360f / spokeCount)
             )
         }
-        // Central hub; no solid disc hides the spokes.
+        // Central hub; the radial spokes remain exposed outside the brake rotor.
         ctx.drawCylinderZOn(world, 0f, 0f, 0f, radius * 0.34f, width + 0.025f,
             rimRgb[0], rimRgb[1], rimRgb[2], spec = 0.86f)
         // Brake Disc Rotor (front right & rear right)
@@ -514,9 +514,6 @@ internal class MotorcycleMesh3D(
         if (isFront && spec.category == BikeCategory.SUPERBIKE) {
             ctx.drawCylinderZOn(world, 0f, 0f, -discZ, radius * 1.12f, 0.014f, 0.72f, 0.74f, 0.78f, spec = 0.9f)
         }
-        // Spokes
-        ctx.drawBoxOn(world, 0f, 0f, 0f, radius * 1.32f, 0.04f, width + 0.02f, 0.16f, 0.17f, 0.20f)
-        ctx.drawBoxOn(world, 0f, 0f, 0f, 0.04f, radius * 1.32f, width + 0.02f, 0.16f, 0.17f, 0.20f)
         // Static Brake Caliper attached to parent fork/swingarm
         ctx.drawBoxOn(parent, x - radius * 0.42f, y + radius * 0.20f, discZ + 0.015f, 0.08f, 0.10f, 0.04f, 0.85f, 0.18f, 0.14f, spec = 0.7f)
     }
