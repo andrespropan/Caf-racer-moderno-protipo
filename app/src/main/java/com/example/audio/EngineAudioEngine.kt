@@ -9,6 +9,7 @@ import com.example.data.model.RealExhaustSpec
 import com.example.render3d.CameraMode3D
 import kotlin.math.PI
 import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.math.tanh
 import kotlin.random.Random
 
@@ -28,6 +29,8 @@ class EngineAudioEngine {
     @Volatile private var intakeBoostFactor = 1.0f
     @Volatile private var cameraPerspective = CameraMode3D.FIRST_PERSON
     @Volatile private var engineType = EngineType.SINGLE_4T
+    @Volatile private var displacementCc = 150
+    @Volatile private var bikeModelId = "unknown"
     @Volatile private var exhaustLevel = 1
     @Volatile private var exhaustSpec: RealExhaustSpec = ExhaustCatalog.find("STOCK")
 
@@ -42,13 +45,17 @@ class EngineAudioEngine {
         maxRpm: Float,
         exhLevel: Int,
         exhaust: RealExhaustSpec = ExhaustCatalog.find("STOCK"),
-        intakeBoost: Float = 1.0f
+        intakeBoost: Float = 1.0f,
+        bikeId: String = "unknown",
+        displacement: Int = 150
     ) {
         engineType = type
         redlineRpm = maxRpm
         exhaustLevel = exhLevel
         exhaustSpec = exhaust
         intakeBoostFactor = intakeBoost.coerceIn(0.85f, 1.45f)
+        bikeModelId = bikeId
+        displacementCc = displacement.coerceIn(50, 2500)
     }
 
     fun updateState(
@@ -137,6 +144,11 @@ class EngineAudioEngine {
                     }
 
                     val ex = exhaustSpec
+                    // Displacement affects low-frequency body and upper-harmonic damping.
+                    // This is a procedural approximation, not a replacement for a licensed OEM recording.
+                    val displacementTone = sqrt(displacementCc / 150.0).coerceIn(0.58, 2.45)
+                    val sizeBody = (0.84 + displacementTone * 0.16).coerceIn(0.90, 1.28)
+                    val sizeHighDamping = (1.10 / displacementTone).coerceIn(0.48, 1.55)
                     val persp = cameraPerspective
                     val bassPersp = when (persp) {
                         CameraMode3D.FIRST_PERSON -> 0.88
@@ -214,10 +226,11 @@ class EngineAudioEngine {
                             }
                         }
 
-                        val bassColored = rawEngine * 0.55 + subHarmonic * (0.28 * bassW) +
+                        val bassColored = rawEngine * 0.55 * sizeBody +
+                            subHarmonic * (0.28 * bassW * displacementTone) +
                             (harmonic2 * 0.4 + subHarmonic * 0.6) * intakeGrowl
                         val raspDrive = tanh(bassColored * (1.0 + midW * 0.75))
-                        val airPresence = (harmonic3 * 0.12 + harmonic4 * 0.08) * highW
+                        val airPresence = (harmonic3 * 0.12 + harmonic4 * 0.08) * highW * sizeHighDamping
 
                         var sample = bassColored * 0.50 + raspDrive * 0.45 + airPresence
                         val helmetMuffle = if (persp == CameraMode3D.FIRST_PERSON) 0.85 else 1.0
