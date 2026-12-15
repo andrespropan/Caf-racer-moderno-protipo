@@ -25,6 +25,8 @@ enum class EngineType(val label: String) {
 
 enum class SpecSourceStatus(val label: String) {
     VERIFIED_OEM("Ficha OEM Verificada"),
+    OEM_MARKET_VARIANT_CONFLICT("Fuentes OEM difieren según mercado"),
+    USER_SUPPLIED_PARTIAL("Datos aportados; ficha incompleta"),
     ESTIMATED_BY_CLASS("Base Real + Geometría Estimada por Clase")
 }
 
