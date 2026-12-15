@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -27,12 +28,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.model.EffectiveBikeStats
 import com.example.data.model.MotorcycleSpec
 import com.example.data.model.MotorcycleTechSpecs
+import com.example.data.model.MotorcycleResearchIndex
 import com.example.data.model.SpecSourceStatus
 import com.example.ui.theme.AsphaltBlack
 import com.example.ui.theme.CarbonBorder
@@ -53,6 +56,10 @@ fun TechSheetDialog(
     onDismiss: () -> Unit
 ) {
     val sheet = MotorcycleTechSpecs.forSpec(spec)
+    val uriHandler = LocalUriHandler.current
+    val technicalUrl = sheet.technicalReferenceUrl ?: MotorcycleResearchIndex.technicalSearch(spec)
+    val visualUrl = sheet.visualReferenceUrl ?: MotorcycleResearchIndex.imageSearch(spec)
+    val soundUrl = sheet.soundReferenceUrl ?: MotorcycleResearchIndex.soundSearch(spec)
     val isVerified = sheet.sourceStatus == SpecSourceStatus.VERIFIED_OEM
     val statusColor = if (isVerified) GripGreen else RacingAmber
 
@@ -116,7 +123,7 @@ fun TechSheetDialog(
                 TechSpecRow("Distribución", sheet.valvetrain)
                 TechSpecRow("Refrigeración", sheet.cooling)
                 TechSpecRow(
-                    if (sheet.sourceStatus == SpecSourceStatus.OEM_PARTIAL) "Potencia publicada" else if (isVerified) "Potencia OEM" else "Potencia estimada",
+                    when (sheet.sourceStatus) { SpecSourceStatus.OEM_PARTIAL -> "Potencia publicada"; SpecSourceStatus.VERIFIED_INDEPENDENT_PARTIAL -> "Potencia (fuente independiente)"; SpecSourceStatus.VERIFIED_OEM -> "Potencia OEM"; else -> "Potencia no verificada" },
                     sheet.maxPowerHp?.let { hp ->
                         "${hp} HP${sheet.maxPowerRpm?.let { " @ $it RPM" } ?: " (régimen no publicado)"}"
                     } ?: "No documentada / por confirmar"
@@ -125,18 +132,21 @@ fun TechSheetDialog(
                     "Par usado por la física",
                     "${spec.maxTorqueNm} Nm (base de simulación; no dato OEM verificado)"
                 )
+                TechSpecRow("Par máximo publicado", sheet.oemMaxTorqueNm?.let { "$it Nm${sheet.maxTorqueRpm?.let { rpm -> " @ $rpm RPM" } ?: ""}" } ?: "No documentado / por confirmar")
+                TechSpecRow("Alimentación", sheet.fuelSystemLabel ?: "Por confirmar")
                 TechSpecRow("Ralentí / Corte (juego)", "${spec.idleRpm.toInt()} / ${spec.redlineRpm.toInt()} RPM")
 
                 val hasIndividualSource = sheet.sourceStatus == SpecSourceStatus.VERIFIED_OEM ||
                     sheet.sourceStatus == SpecSourceStatus.OEM_PARTIAL ||
-                    sheet.sourceStatus == SpecSourceStatus.OEM_MARKET_VARIANT_CONFLICT
+                    sheet.sourceStatus == SpecSourceStatus.OEM_MARKET_VARIANT_CONFLICT ||
+                    sheet.sourceStatus == SpecSourceStatus.VERIFIED_INDEPENDENT_PARTIAL
                 TechSectionLabel("CHASIS, GEOMETRÍA Y FRENOS")
                 TechSpecRow(
-                    if (hasIndividualSource) "Peso (ficha/variante)" else "Peso (parámetro de juego)",
+                    "Peso (parámetro de simulación; pendiente de fuente)",
                     "${spec.dryMassKg} kg"
                 )
                 TechSpecRow(
-                    if (hasIndividualSource) "Distancia entre ejes (ficha/variante)" else "Batalla (parámetro de juego)",
+                    "Batalla (parámetro de simulación; pendiente de fuente)",
                     "${(spec.wheelbaseM * 1000).toInt()} mm"
                 )
                 TechSpecRow(
@@ -152,12 +162,20 @@ fun TechSheetDialog(
                     "Altura Asiento / Largo",
                     "${sheet.seatHeightMm?.let { "$it mm" } ?: "s/d"} / ${sheet.lengthMm?.let { "$it mm" } ?: "s/d"}"
                 )
-                TechSpecRow(if (hasIndividualSource) "Capacidad tanque (ficha/variante)" else "Tanque (parámetro de juego)", "${spec.fuelCapacityLiters} L")
+                TechSpecRow("Tanque (parámetro de simulación; pendiente de fuente)", "${spec.fuelCapacityLiters} L")
                 TechSpecRow(
                     "Transmisión",
-                    if (spec.isCvt) "CVT Variador (Final ${spec.finalDriveRatio}:1)"
-                    else "${spec.gearRatios.size} marchas (Final ${spec.finalDriveRatio}:1)"
+                    sheet.transmissionLabel ?: if (spec.isCvt) "CVT Variador (parámetro del juego)"
+                    else "${sheet.oemGearCount ?: spec.gearRatios.size} marchas${if (sheet.oemGearCount == null) " (conteo del catálogo; por verificar)" else " (fuente consultada)"}"
                 )
+
+                TechSectionLabel("REFERENCIAS POR MOTOCICLETA")
+                ReferenceLinkRow("Ficha técnica / fuentes", technicalUrl) { uriHandler.openUri(technicalUrl) }
+                ReferenceLinkRow("Fotos y diseño original", visualUrl) { uriHandler.openUri(visualUrl) }
+                ReferenceLinkRow("Vídeos de sonido del motor", soundUrl) { uriHandler.openUri(soundUrl) }
+                sheet.researchNote?.let { note ->
+                    Text(note, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                }
 
                 if (effectiveStats != null) {
                     TechSectionLabel("PREPARACIÓN ACTUAL EN GARAJE")
@@ -237,6 +255,21 @@ private fun TorqueCurveChart(
             Text("$redlineRpm RPM", style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily), color = RacingAmber)
         }
     }
+}
+
+@Composable
+private fun ReferenceLinkRow(label: String, url: String, onClick: () -> Unit) {
+    Text(
+        text = "↗ $label",
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .background(CarbonSurfaceElevated)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+        color = NeonCyan
+    )
 }
 
 @Composable
