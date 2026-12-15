@@ -8,11 +8,11 @@
 |---|---:|---|
 | Motocicletas en el catálogo | 115 | Inventario conservado |
 | Fichas individuales preexistentes | 19 | Conservadas y enlazadas con rutas de investigación |
-| Fichas nuevas con una fuente técnica específica | 53 | Fuente de modelo/año localizada; varias son parciales |
-| Fichas nuevas pendientes de validación profunda | 43 | Tienen búsqueda individual de técnica, fotografías y sonido |
+| Fichas nuevas con una fuente técnica específica | 74 | Fuente de modelo/año localizada; varias son parciales |
+| Fichas nuevas pendientes de validación profunda | 22 | Tienen búsquedas individualizadas de técnica, fotografías y sonido |
 | **Total de fichas resolubles** | **115** | **Ninguna moto del catálogo usa el fallback genérico de clase** |
 
-Los 53 modelos siguientes tienen una página, ficha, catálogo o manual específico localizado. Esto no significa que todos los campos de cada ficha estén completos: los valores no publicados permanecen vacíos, y las variantes/años señalados en las notas deben mantenerse separados.
+Los 74 registros siguientes tienen una página, ficha, catálogo o manual específico localizado. Esto no significa que todos los campos estén completos: los valores no publicados permanecen vacíos y las variantes/años señalados en las notas deben mantenerse separados.
 
 ## Fichas nuevas con fuente técnica específica
 
@@ -71,6 +71,27 @@ Los 53 modelos siguientes tienen una página, ficha, catálogo o manual específ
 | Ducati Monster 937 (`ducati_monster_937`) | 2025 | "VERIFIED_OEM" | [Ficha técnica](https://www.ducati.com/us/en/bikes/monster/monster-937/insights?tab=Tech+Spec) |
 | Honda CBR1000RR-R Fireblade SP (`honda_cbr1000rrr`) | 2025 | "VERIFIED_OEM" | [Ficha técnica](https://hondanews.com/en-US/releases/release-410d07897fdd63d8043cb727500a9ce5-2025-honda-cbr1000rr-r-fireblade-sp-specifications) |
 | Yamaha YZF-R6 (`r6_race`) | 2025 | "VERIFIED_OEM" | [Ficha técnica](https://www.yamaha-motor.eu/es/es/motorcycles/supersport/pdp/r6-race-2025/) |
+| Honda CGL 125 Tool (`honda_cgl_125`) | 2025 | "VERIFIED_OEM" | [Ficha técnica](https://www.hondamotored.com.mx/modelos/trabajo/cgl-125-tool) |
+| Honda CB125F Twister (`honda_cb125f`) | 2025 | "VERIFIED_OEM" | [Ficha técnica](https://www.honda.co.uk/motorcycles/range/125cc/cb125f/specifications.html) |
+| Hero Dash 125 (`hero_dash_125`) | 2023 | "VERIFIED_INDEPENDENT_PARTIAL" | [Ficha técnica](https://heromotos.com.co/wp-content/uploads/2023/09/Catalogo_Dash125-Fi.pdf) |
+| Yamaha TMax 560 Tech (`yamaha_tmax_560`) | 2025 | "VERIFIED_OEM" | [Ficha técnica](https://yamaha-motor.com.mx/motos/scooters/t-max-tech-max-2025) |
+| Bajaj Pulsar NS 125 (`bajaj_pulsar_ns125`) | 2026 | "VERIFIED_OEM" | [Ficha técnica](https://www.bajajauto.com/es-cr/bikes/pulsar/pulsar-ns125) |
+| Yamaha WR250F (`yamaha_wr250f`) | 2025 | "VERIFIED_OEM" | [Ficha técnica](https://www.yamahamotorsports.com/models/25-wr250f/specs) |
+| Yamaha YZ450F (`yamaha_yz450f`) | 2025 | "VERIFIED_OEM" | [Ficha técnica](https://www.yamahamotorsports.com/models/25-yz450f/specs) |
+| Suzuki RM-Z450 (`suzuki_rmz450`) | 2025 | "VERIFIED_OEM" | [Ficha técnica](https://www.globalsuzuki.com/motorcycle/smgs/products/2025rm-z450/) |
+| Kawasaki KLX 150 (`kawasaki_klx150`) | 2025 | "VERIFIED_INDEPENDENT_PARTIAL" | [Ficha técnica](https://s3-ap-southeast-2.amazonaws.com/imotor-cms/files_cms/104974_specsheet_2025-klx150.pdf) |
+| Kawasaki KX 450 (`kawasaki_kx450`) | 2025 | "OEM_PARTIAL" | [Ficha técnica](https://content.kawasaki.com/en-us/products/ProductSpecSheetPDF/2025-kx450) |
+| BMW S1000RR M Pack (`s1000rr`) | 2025 | "VERIFIED_INDEPENDENT_PARTIAL" | [Ficha técnica](https://www.bmw-motorrad.in/en/models/sport/s1000rr/technicaldata.html) |
+| Kawasaki Ninja H2 Carbon (`h2_carbon`) | 2025 | "VERIFIED_OEM" | [Ficha técnica](https://www.kawasaki.com/en-us/products/ProductSpecSheetPDF/2025-ninja-h2-carbon-abs) |
+| Kawasaki Z H2 (`kawasaki_zh2`) | 2025 | "VERIFIED_OEM" | [Ficha técnica](https://www.kawasaki.co.uk/en/Motorcycles/Supernaked/zh2_2025.html) |
+| Ducati Panigale V4 R (`ducati_panigale_v4r`) | 2026 | "VERIFIED_OEM" | [Ficha técnica](https://www.ducati.com/ww/en/bikes/panigale/panigale-v4-r/insights?tab=Tech+Spec) |
+| Aprilia RS 660 (`aprilia_rs660`) | 2025 | "VERIFIED_OEM" | [Ficha técnica](https://wlassets.aprilia.com/wlassets/aprilia/my/tech-spec/RS_660-%281%29/original/RS_660%2B%281%29.pdf) |
+| CFMoto 800NK (`cfmoto_800nk`) | 2025 | "VERIFIED_INDEPENDENT_PARTIAL" | [Ficha técnica](https://www.cfgo1.com.mx/800nk) |
+| CFMoto 450SR (`cfmoto_450sr`) | 2025 | "VERIFIED_INDEPENDENT_PARTIAL" | [Ficha técnica](https://cfmotocolombia.com/motos-cfmotos/450-sr/) |
+| Kawasaki KLX 300SM (`kawasaki_klx300sm`) | 2025 | "VERIFIED_OEM" | [Ficha técnica](https://www.kawasaki.ca/en-ca/motorcycle/klx/supermoto/klx300sm/2025-klx300sm) |
+| Kawasaki KX 250 (`kawasaki_kx250`) | 2026 | "VERIFIED_INDEPENDENT_PARTIAL" | [Ficha técnica](https://s3-ap-southeast-2.amazonaws.com/imotor-cms/files_cms/109215_specsheet_2026-kx250.pdf) |
+| Suzuki AX100 2T (`suzuki_ax100`) | 2021 | "VERIFIED_INDEPENDENT_PARTIAL" | [Ficha técnica](https://suzukimotosarg.com.ar/wp-content/uploads/2021/08/Ficha-tecnica-AX100.pdf) |
+| Freedom Fire 200 (`freedom_fire_200`) | 2026 | "VERIFIED_INDEPENDENT_PARTIAL" | [Ficha técnica](https://www.motorevistacr.com/motos/freedom/freedom-fire-200) |
 
 ## Fotos y sonidos por motocicleta
 
@@ -79,21 +100,21 @@ Cada una de las 115 fichas incluye tres accesos individualizados en la ventana t
 - **Fotos y diseño original**: búsqueda de imágenes orientada a encontrar vistas originales de la variante. Cada foto aún requiere comprobar generación, año, mercado, colores y accesorios.
 - **Vídeos de sonido del motor**: búsqueda de vídeos para ralentí, aceleración y escape de serie. Los enlaces no son archivos de audio, ni demuestran autenticidad de la muestra hasta verificar el vídeo.
 
-Las 43 fichas pendientes permanecen marcadas `RESEARCH_IN_PROGRESS`; no se rellenan con potencia, par, compresión, neumáticos o geometría inventados.
+Las 22 fichas pendientes permanecen marcadas `RESEARCH_IN_PROGRESS`; no se rellenan con potencia, par, compresión, neumáticos o geometría inventados.
 
 ## Funciones comprobadas en el código
 
-- **Tacómetro:** el HUD ya consume `RideTelemetry.rpm` y `redlineRpm` de la física; la indicación de revoluciones sigue la telemetría real del motor simulado.
+- **Tacómetro:** el HUD consume `RideTelemetry.rpm` y `redlineRpm` de la física; la indicación de revoluciones sigue la telemetría real del motor simulado.
 - **Retrovisores en vivo:** el renderizador usa framebuffer y textura de cámara trasera en primera persona. Alta: 256×128, cada frame; media: 192×96, cada 2 frames; baja: 96×48, cada 4 frames. La configuración de eliminar espejos los desactiva.
-- **Audio:** el motor sigue siendo procedural. Diferencia arquitecturas de motor y recibe el ID y la cilindrada de cada moto para modificar el timbre. **Todavía no utiliza grabaciones OEM individuales**.
-- **Diseño 3D:** se representa el número de cilindros y se asignan rasgos visuales iniciales por familia (enduro, naked, sport, commuter). **Todavía no hay 115 modelos 3D OEM exclusivos**; la malla es procedural.
+- **Audio:** el motor sigue siendo procedural. Diferencia arquitecturas y recibe el ID y cilindrada de cada moto para modificar el timbre. **Todavía no utiliza grabaciones OEM individuales**.
+- **Diseño 3D:** se representa el número de cilindros y se asignan rasgos visuales iniciales por familia. **Todavía no hay 115 modelos 3D OEM exclusivos**; la malla es procedural.
 
 ## Pendiente real para declarar cerrada la Fase 1
 
-1. Validar las 43 fichas que siguen en investigación, por año y mercado.
+1. Validar las 22 fichas que siguen en investigación, por año y mercado.
 2. Seleccionar y documentar referencias fotográficas precisas para las 115 motos.
-3. Comprobar vídeos de sonido uno por uno, identificar muestras de motor y escape de serie, y confirmar permisos/licencias antes de integrar audio.
+3. Comprobar vídeos de sonido uno por uno, identificar muestras limpias de motor de serie y confirmar su procedencia/licencia antes de integrar audio.
 4. Modelar y revisar diseños 3D individuales fieles a cada moto.
 5. Probar en Android real el tacómetro, la cámara de los espejos y el rendimiento de las tres calidades gráficas.
 
-**Conclusión:** el inventario y las rutas de consulta de las 115 motos están en el código. La Fase 1 sigue abierta por las 43 fichas restantes y la verificación individual de imagen/sonido. No se da por cerrada ni se inicia la Fase 2 como si estos trabajos estuvieran terminados.
+**Conclusión:** el inventario y las rutas de consulta de las 115 motos están en el código. La Fase 1 sigue abierta por las 22 fichas restantes y la verificación individual de imagen/sonido. No se da por cerrada ni se inicia la Fase 2 como si estos trabajos estuvieran terminados.
