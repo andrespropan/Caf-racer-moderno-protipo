@@ -59,7 +59,12 @@ data class MotorcycleTechSheet(
     val technicalReferenceUrl: String? = null,
     val visualReferenceUrl: String? = null,
     val soundReferenceUrl: String? = null,
-    val researchNote: String? = null
+    val researchNote: String? = null,
+    val oemMaxTorqueNm: Float? = null,
+    val fuelSystemLabel: String? = null,
+    val transmissionLabel: String? = null,
+    val oemGearCount: Int? = null,
+    val variantLabel: String? = null
 )
 
 enum class FinishType(val label: String) {
