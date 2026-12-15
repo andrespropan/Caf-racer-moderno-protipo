@@ -95,7 +95,7 @@ internal class MotorcycleMesh3D(
         val forkBase = FloatArray(16)
         Matrix.setIdentityM(forkBase, 0)
         Matrix.translateM(forkBase, 0, wb, frontR - rearR + 0.42f + suspFrontOffset, 0f)
-        Matrix.rotateM(forkBase, 0, -techSheet.rakeDeg.coerceIn(20f, 32f), 0f, 0f, 1f)
+        Matrix.rotateM(forkBase, 0, -(techSheet.rakeDeg ?: 27f).coerceIn(20f, 32f), 0f, 0f, 1f)
         Matrix.rotateM(forkBase, 0, -tel.steerAngleDeg, 0f, 1f, 0f)
         val worldFork = FloatArray(16)
         Matrix.multiplyMM(worldFork, 0, worldBike, 0, forkBase, 0)
