@@ -135,7 +135,7 @@ Las 115 fichas individuales incorporan tres accesos personalizados:
 
 Estos enlaces ya están guardados en las fichas, con la variante y las limitaciones descritas:
 
-- **Kawasaki Ninja ZX-4RR 2025:** PDF oficial Kawasaki con imagen de la variante de mercado USA y vídeo SR MOTO fechado el 10 de agosto de 2025, descrito como prueba acústica con escape OEM instalado. El vídeo no se confunde con las pruebas de Akrapovic o Graves.
+- **Kawasaki Ninja ZX-4RR 2025:** PDF oficial Kawasaki con imagen de la variante USA y vídeo de Vcyclenut de la prueba base de una ZX-4RR de serie (ralentí y dinamómetro) antes de las pruebas de modificaciones. La propia página separa el baseline stock de las posteriores pruebas con escapes aftermarket.
 - **Husqvarna 701 Supermoto:** Exhaust-Sound.com ofrece tomas START/IDLE e IDLE/REV con escape estándar; la referencia corresponde a la familia 2015 en adelante, no confirma que la unidad sea exactamente MY2026.
 - **Kymco Agility RS 125 2023:** PDF de distribuidor con fotografías frontal/lateral y ficha técnica del mismo modelo/año.
 - **Honda ADV160:** ficha técnica Honda Powersports 2025 USA; folleto oficial Honda Philippines 2026 con fotografías y variantes de color; vídeo comparativo de escape original frente a aftermarket (solo referencia para aislar el tramo de serie).
