@@ -74,8 +74,9 @@ object MotorcycleTechSpecs {
             sourceStatus = SpecSourceStatus.OEM_MARKET_VARIANT_CONFLICT,
             torqueCurve = curveSingle4T(0.70f),
             technicalReferenceUrl = "https://powersports.honda.com/api/custom/downloads/specs?category=scooter&segment=motorcycle&trim=ADV160AS&year=2025",
-            visualReferenceUrl = "https://powersports.honda.com/api/custom/downloads/specs?category=scooter&segment=motorcycle&trim=ADV160AS&year=2025",
-            researchNote = "Ficha oficial Honda Powersports ADV160A 2025 USA: 157 cc, 60×55,5 mm, 12:1, SOHC 4V, PGM-FI 28 mm, CVT, horquilla Showa 31 mm, doble amortiguador, disco delantero ABS y tambor trasero. Potencia/par y dimensiones pueden diferir en otros mercados; se mantiene aviso de variante.",
+            visualReferenceUrl = "https://assets.ctfassets.net/p4ab844it03t/14YbdrZCiipIjgJeyuOyUF/08ea85f466d3afb9ef88eb8ed0f1378a/ADV160_ABS_Brochure.pdf",
+            soundReferenceUrl = "https://www.youtube.com/watch?v=XSjDA59n1y8",
+            researchNote = "Técnica: ficha Honda Powersports ADV160A 2025 USA (157 cc, 60×55,5 mm, 12:1, SOHC 4V, PGM-FI 28 mm, CVT, Showa 31 mm, disco ABS delantero y tambor trasero). Visual: folleto oficial Honda Philippines ADV160 2026, que muestra varias libreas y una unidad de estilo RoadSync; sus frenos/neumáticos/equipamiento varían respecto a USA y no se mezclan con la ficha técnica. Audio: vídeo comparativo Honda ADV160 que incluye escape original y aftermarket; usar solo segmento de serie y no como fuente de potencia.",
             variantLabel = "2025 • Honda Powersports USA"
         ),
         "freedom_rx1_200" to MotorcycleTechSheet(
