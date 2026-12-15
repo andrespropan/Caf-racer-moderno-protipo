@@ -699,10 +699,11 @@ internal object CatalogScooterAndCommuter {
             engineType = EngineType.SINGLE_4T,
             displacementCc = 204,
             popularInCostaRica = true,
-            description = "Versión local de 204 cc, monocilíndrica SOHC 2V, aire y carburador; caja manual de 6 velocidades.",
+            description = "Versión local 204 cc, monocilíndrica 4T, aire y carburador; caja manual de 6 velocidades. La ficha Freedom publica 14,75 HP, 156 kg, batalla de 1.370 mm y llantas 100/80-17 y 120/80-17; distribución no especificada.",
             priceCash = 1650L, starterUnlocked = false,
             dryMassKg = 156f, wheelbaseM = 1.37f, comHeightM = 0.55f, comOffsetFromRearM = 0.59f,
-            frontWheelRadiusM = 0.305f, rearWheelRadiusM = 0.315f,
+            // Radios geométricos aproximados calculados desde las medidas nominales de llanta; no son valores OEM.
+            frontWheelRadiusM = 0.296f, rearWheelRadiusM = 0.312f,
             maxTorqueNm = 15.2f, peakTorqueRpmRatio = 0.66f, redlineRpm = 9400f, idleRpm = 1400f,
             // El manual confirma 6 marchas; el escalonamiento queda provisional hasta obtener la tabla OEM.
             gearRatios = listOf(2.77f, 1.86f, 1.38f, 1.10f, 0.92f, 0.80f), finalDriveRatio = 2.95f,
