@@ -3158,14 +3158,14 @@ internal object MotorcycleResearchIndex {
             sourceStatus = SpecSourceStatus.VERIFIED_OEM,
             torqueCurve = emptyList(),
             technicalReferenceUrl = "https://www.ktm.com/en-ph/models/naked-bike/2023-ktm-1290-superdukerevo/technical-specifications.html",
-            visualReferenceUrl = null,
-            soundReferenceUrl = null,
-            researchNote = "Ficha oficial KTM 1290 Super Duke R EVO 2023: V-Twin 75°, 1.301 cc, 140 Nm y 6 velocidades. El año de referencia es 2023; no extrapolar equipamiento EVO al modelo R estándar.",
+            visualReferenceUrl = "https://d2inxtzgf08fgn.cloudfront.net/ownerManuals/3214763EN.pdf",
+            soundReferenceUrl = "https://www.youtube.com/watch?v=O1oxL0Dh-dc",
+            researchNote = "Ficha oficial KTM 1290 Super Duke R EVO 2023: V-Twin 75°, 1.301 cc, 140 Nm y 6 velocidades. Referencia visual: manual oficial KTM 2023. Referencia acústica: vídeo de 2022 que compara arranque, ralentí y aceleración de escape de serie frente a Akrapovic; usar solo el tramo de serie, no el aftermarket. El año/variante del vídeo es cercano, no una toma certificada MY2023.",
             oemMaxTorqueNm = 140.0f,
             fuelSystemLabel = "Inyección electrónica Keihin EMS con ride-by-wire y doble encendido",
             transmissionLabel = "Manual de 6 velocidades",
             oemGearCount = 6,
-            variantLabel = "2023 • ficha de fabricante/distribuidor"
+            variantLabel = "2023 • KTM 1290 Super Duke R EVO"
         ),
         "aprilia_rsv4_factory" to MotorcycleTechSheet(
             modelYear = 2025,
