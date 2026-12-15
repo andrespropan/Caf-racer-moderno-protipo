@@ -86,7 +86,7 @@ class MotoPhysicsAndCatalogTest {
         }
 
         val researchInProgress = sheets.count { it.second.sourceStatus == SpecSourceStatus.RESEARCH_IN_PROGRESS }
-        assertEquals("43 models remain in source validation after 53 new individual records were added", 43, researchInProgress)
+        assertEquals("22 models remain in source validation after 74 new individual records were added", 22, researchInProgress)
 
         val verified = MotorcycleTechSpecs.forSpec(MotorcycleCatalog.findBike("mt_09_sp"))
         assertEquals(SpecSourceStatus.VERIFIED_OEM, verified.sourceStatus)
