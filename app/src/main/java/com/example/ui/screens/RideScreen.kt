@@ -251,7 +251,9 @@ fun RideScreen(
             exhaust = exhaustSpec,
             intakeBoost = stats.fuelSystem.torqueMult,
             bikeId = spec.id,
-            displacement = spec.displacementCc
+            displacement = spec.displacementCc,
+            bikeSpec = spec,
+            techSheet = stats.techSheet
         )
         audioEngine.start()
         onDispose {

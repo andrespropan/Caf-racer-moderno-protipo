@@ -4,6 +4,8 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import com.example.data.model.EngineType
+import com.example.data.model.MotorcycleSpec
+import com.example.data.model.MotorcycleTechSheet
 import com.example.data.model.ExhaustCatalog
 import com.example.data.model.RealExhaustSpec
 import com.example.render3d.CameraMode3D
@@ -48,10 +50,16 @@ class EngineAudioEngine {
         exhaust: RealExhaustSpec = ExhaustCatalog.find("STOCK"),
         intakeBoost: Float = 1.0f,
         bikeId: String = "unknown",
-        displacement: Int = 150
+        displacement: Int = 150,
+        bikeSpec: MotorcycleSpec? = null,
+        techSheet: MotorcycleTechSheet? = null
     ) {
         engineType = type
-        combustionProfile = EngineCombustionProfile.forEngine(type)
+        combustionProfile = if (bikeSpec != null && techSheet != null) {
+            EngineCombustionProfile.forMotorcycle(bikeSpec, techSheet)
+        } else {
+            EngineCombustionProfile.forEngine(type)
+        }
         redlineRpm = maxRpm
         exhaustLevel = exhLevel
         exhaustSpec = exhaust
@@ -133,21 +141,11 @@ class EngineAudioEngine {
                     }
 
                     val targetRpm = currentRpm.toDouble().coerceIn(700.0, 17500.0)
-                    val firingFactor = when (engineType) {
-                        EngineType.CVT_SCOOTER -> 0.50
-                        EngineType.SINGLE_4T -> 0.50
-                        EngineType.TWO_STROKE -> 1.00
-                        EngineType.PARALLEL_TWIN_180 -> 1.00
-                        EngineType.PARALLEL_TWIN_270 -> 0.88
-                        EngineType.INLINE_3 -> 1.50
-                        EngineType.INLINE_4_SCREAMER -> 2.00
-                        EngineType.INLINE_4_CROSSPLANE -> 1.65
-                        EngineType.V4_DESMO -> 1.85
-                        EngineType.SUPERCHARGED_4 -> 2.00
-                    }
-
                     val ex = exhaustSpec
                     val profile = combustionProfile
+                    // Derive average firing frequency from the actual combustion-cycle event count.
+                    // Uneven intervals still shape the pulse envelope below.
+                    val firingFactor = profile.firingFrequencyMultiplier
                     val cycleRadians = profile.cycleDegrees.toDouble() * PI / 180.0
                     // Displacement affects low-frequency body and upper-harmonic damping.
                     // This is a procedural approximation, not a replacement for a licensed OEM recording.
@@ -244,7 +242,8 @@ class EngineAudioEngine {
                             subHarmonic * (0.28 * bassW * displacementTone) +
                             (harmonic2 * 0.4 + subHarmonic * 0.6) * intakeGrowl + combustionRattle
                         val raspDrive = tanh(bassColored * (1.0 + midW * 0.75))
-                        val airPresence = (harmonic3 * 0.12 + harmonic4 * 0.08) * highW * sizeHighDamping
+                        val airPresence = (harmonic3 * 0.12 + harmonic4 * 0.08) * highW * sizeHighDamping *
+                            (0.72 + profile.powerBandRatio * 0.42)
 
                         var sample = bassColored * 0.50 + raspDrive * 0.45 + airPresence
                         val helmetMuffle = if (persp == CameraMode3D.FIRST_PERSON) 0.85 else 1.0
