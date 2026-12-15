@@ -29,6 +29,10 @@ data class EngineCombustionProfile(
     val powerBandRatio: Double = 0.78,
     val boreStrokeRatio: Double = 1.0,
     val compressionRatio: Double = 9.5,
+    val lowBodyGain: Double = 1.0,
+    val midHarmonicGain: Double = 1.0,
+    val highHarmonicGain: Double = 1.0,
+    val pulseSharpness: Double = 1.0,
     val modelSpecific: Boolean = false,
     val soundCharacter: EngineSoundCharacter = EngineSoundCharacter.SINGLE_4T
 ) {
@@ -178,6 +182,27 @@ data class EngineCombustionProfile(
                 (if (airCooled) 1.18 else 0.90) *
                 (if (twoValve) 1.08 else if (fourValve) 0.94 else 1.0)
 
+            // Translate measured engine construction into independent spectral controls.
+            // Long-stroke engines keep more low body; oversquare/high-rev engines retain
+            // more upper harmonics. Compression and valve/fuel architecture shape attack.
+            val lowBodyGain = (
+                1.0 + (1.0 - boreStroke) * 0.11 + (torqueDensity - 0.075) * 0.20
+            ).coerceIn(0.88, 1.14)
+            val midHarmonicGain = (
+                0.92 + compressionAttack * 0.06 + valveRattle * 0.025 + curveTopEnd * 0.08
+            ).coerceIn(0.86, 1.15)
+            val highHarmonicGain = (
+                0.90 + (boreStroke - 1.0) * 0.14 +
+                    (if (fourValve) 0.04 else 0.0) +
+                    (if (valveTrain.contains("dohc")) 0.04 else 0.0) +
+                    (powerEdge - 1.0) * 0.10
+            ).coerceIn(0.84, 1.18)
+            val pulseSharpness = (
+                0.90 + (compressionAttack - 1.0) * 0.25 +
+                    (if (injection) 0.04 else 0.0) +
+                    (if (airCooled) -0.02 else 0.02)
+            ).coerceIn(0.82, 1.18)
+
             val soundCharacter = when (spec.id) {
                 "ktm_duke_1290" -> EngineSoundCharacter.V_TWIN_75
                 "suzuki_sv650", "ducati_monster_937" -> EngineSoundCharacter.V_TWIN_90
@@ -196,6 +221,10 @@ data class EngineCombustionProfile(
                 powerBandRatio = powerEdge,
                 boreStrokeRatio = boreStroke,
                 compressionRatio = compression,
+                lowBodyGain = lowBodyGain,
+                midHarmonicGain = midHarmonicGain,
+                highHarmonicGain = highHarmonicGain,
+                pulseSharpness = pulseSharpness,
                 modelSpecific = true,
                 soundCharacter = soundCharacter
             )
